@@ -1,7 +1,7 @@
 {
   "name": "guardian-angel-ia",
   "productName": "Guardian Angel IA",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Collectez le web. Défendez vos données.",
   "author": "Guardian Angel IA",
   "main": "main.js",

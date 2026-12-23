@@ -5,7 +5,7 @@
 const dns = require('dns').promises;
 const net = require('net');
 
-const UA = 'GuardianAngelIA/1.0 (+https://guardian-angel-ia.vercel.app)';
+const UA = 'GuardianAngelIA/1.0 (+https://guardianangel-ia.vercel.app)';
 const MAX_BYTES = 3 * 1024 * 1024;
 const robotsCache = new Map();
 

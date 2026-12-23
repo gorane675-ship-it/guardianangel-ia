@@ -1,7 +1,7 @@
 const { app, BrowserWindow, shell, Menu } = require('electron');
 const path = require('path');
-const APP_URL = 'https://guardian-angel-ia.vercel.app/app.html';
-const inside = u => { try { const h = new URL(u).hostname; return h === 'guardian-angel-ia.vercel.app' || h.endsWith('guardianangel.ci') || h.endsWith('.supabase.co'); } catch { return false; } };
+const APP_URL = 'https://guardianangel-ia.vercel.app/app.html';
+const inside = u => { try { const h = new URL(u).hostname; return h === 'guardianangel-ia.vercel.app' || h === 'guardian-angel-ia.vercel.app' || h.endsWith('guardianangel.ci') || h.endsWith('.supabase.co'); } catch { return false; } };
 
 function create() {
   const win = new BrowserWindow({

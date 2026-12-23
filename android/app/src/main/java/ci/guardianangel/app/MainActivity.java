@@ -14,7 +14,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
-    static final String APP_URL = "https://guardian-angel-ia.vercel.app/app.html";
+    static final String APP_URL = "https://guardianangel-ia.vercel.app/app.html";
     WebView web;
     ValueCallback<Uri[]> fileCb;
 
@@ -34,7 +34,7 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 String h = u.getHost() == null ? "" : u.getHost();
-                if (h.equals("guardian-angel-ia.vercel.app") || h.endsWith("guardianangel.ci") || h.endsWith(".supabase.co")) return false;
+                if (h.equals("guardianangel-ia.vercel.app") || h.equals("guardian-angel-ia.vercel.app") || h.endsWith("guardianangel.ci") || h.endsWith(".supabase.co")) return false;
                 startActivity(new Intent(Intent.ACTION_VIEW, u));
                 return true;
             }
