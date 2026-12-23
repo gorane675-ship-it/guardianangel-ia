@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardian Angel IA — Collectez le web. Défendez vos données.</title>
+<meta name="description" content="Guardian Angel IA transforme les pages web en données structurées et repère les robots qui copient vos données. Android, Windows, iPhone et web.">
+<meta name="theme-color" content="#0e1116">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guardian Angel">
+<meta property="og:title" content="Guardian Angel IA"><meta property="og:description" content="Collectez le web. Défendez vos données."><meta property="og:image" content="/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1116;--ink:#eef1f5;--mut:#9aa3b2;--card:#161b22;--line:#262c36;--red:#e6261f;--blue:#4d8bff;--amber:#ffb400;--green:#00a05a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2,h3{line-height:1.06;margin:0 0 .4em;font-weight:800}
+h1{font-size:clamp(36px,6vw,64px)}h2{font-size:clamp(28px,4vw,44px)}h3{font-size:22px}
+.mut{color:var(--mut)}
+.lines{height:10px;display:grid;grid-template-columns:1fr 1fr 1fr}.lines i:nth-child(1){background:var(--red)}.lines i:nth-child(2){background:var(--blue)}.lines i:nth-child(3){background:var(--green)}
+header{display:flex;align-items:center;gap:12px;padding:18px 0}
+header img{width:44px;height:44px;border-radius:10px}
+header b{font-size:20px}
+header a.cta{margin-inline-start:auto}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;text-decoration:none;border:0;font:inherit;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.hero{display:grid;gap:36px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:center;padding:30px 0 50px}
+video{width:100%;border-radius:16px;border:1px solid var(--line);background:#000;display:block}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;border-top:8px solid var(--c,var(--line))}
+.card p{margin:.3em 0 1em}
+section{padding:46px 0}
+.how{background:var(--card);border-block:1px solid var(--line)}
+ol{padding-inline-start:20px;margin:.5em 0}li{margin:.3em 0}
+footer{padding:40px 0;color:var(--mut);font-size:15px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="lines" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wrap">
+ <header><img src="/icon-192.png" alt=""><b>Guardian Angel IA</b><a class="btn ghost" href="/labo.html" style="margin-inline-start:auto">Labo en ligne</a><a class="btn ghost cta" href="#telecharger">Télécharger</a></header>
+
+ <div class="hero">
+  <div>
+   <h1>Collectez le web. Défendez vos données.</h1>
+   <p class="mut" style="max-width:56ch">Guardian Angel IA transforme n'importe quelle page web en tableau de données prêt à analyser, et repère les robots qui copient vos prix, vos catalogues et vos clients — pour les protéger.</p>
+   <p style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="/labo.html" style="background:var(--green);color:#fff">▶ Collecter un site</a><a class="btn" href="#telecharger">Télécharger l'application</a><a class="btn ghost" id="openApp" href="/app.html">Ouvrir l'application</a></p>
+  </div>
+  <video controls playsinline preload="metadata" aria-label="Vidéo de présentation de Guardian Angel IA">
+   <source src="/guardian-angel-ia-demo.mp4" type="video/mp4">
+   <track kind="subtitles" src="/demo-en.vtt" srclang="en" label="English">
+  </video>
+ </div>
+</div>
+
+<section id="ce-quelle-fait" class="how">
+ <div class="wrap">
+  <h2>Ce qu'elle fait pour vous</h2>
+  <div class="grid">
+   <div class="card" style="--c:var(--red)"><h3>Collecter</h3><p class="mut">Téléchargez une page, explorez sa structure et extrayez exactement les informations utiles : titres, prix, liens, notes.</p></div>
+   <div class="card" style="--c:var(--blue)"><h3>Organiser et analyser</h3><p class="mut">Les données deviennent un tableau propre. Moyennes, comparaisons et graphiques en un clic, export vers Excel.</p></div>
+   <div class="card" style="--c:var(--green)"><h3>Défendre</h3><p class="mut">À partir des journaux de votre serveur, Guardian repère qui scrape vos données et d'où il vient.</p></div>
+   <div class="card" style="--c:var(--amber)"><h3>Riposter</h3><p class="mut">Règles de blocage prêtes à l'emploi, avis affiché aux robots, courriel prêt pour l'hébergeur fautif.</p></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <h2>Pour les sociétés</h2>
+  <div class="grid">
+   <div class="card"><h3>Rapports réguliers</h3><p class="mut">Un bilan clair par mois, par trimestre ou par an : robots détectés, adresses les plus actives, actions recommandées.</p></div>
+   <div class="card"><h3>Équipes formées</h3><p class="mut">Une zone d'exercice pour apprendre la collecte de données et la défense sur des cas concrets.</p></div>
+   <div class="card"><h3>65 langues</h3><p class="mut">Chacun utilise l'application dans sa langue, du français à l'anglais, de l'arabe au swahili.</p></div>
+   <div class="card"><h3>Collecte responsable</h3><p class="mut">Respect de robots.txt, rythme modéré et identité transparente : la bonne pratique est intégrée.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="telecharger" class="how">
+ <div class="wrap">
+  <h2>Télécharger Guardian Angel IA</h2>
+  <p class="mut">Créez votre compte avec votre adresse e-mail au premier lancement ; l'administrateur valide ensuite votre accès. Claude et Gemini sont des options que chacun peut ajouter.</p>
+  <div class="grid">
+   <div class="card" style="--c:var(--green)"><h3>Android</h3><p class="mut">Fichier APK. Autorisez l'installation depuis cette source si le téléphone le demande.</p><a class="btn" href="https://github.com/gorane675-ship-it/guardianangel-ia/releases/latest/download/GuardianAngelIA.apk">Télécharger l'APK</a></div>
+   <div class="card" style="--c:var(--blue)"><h3>Windows</h3><p class="mut">Installateur .exe pour Windows 10 et 11.</p><a class="btn" href="https://github.com/gorane675-ship-it/guardianangel-ia/releases/latest/download/GuardianAngelIA-Setup.exe">Télécharger pour Windows</a></div>
+   <div class="card" style="--c:var(--ink)"><h3>iPhone et iPad</h3><ol class="mut"><li>Ouvrez ce site dans Safari.</li><li>Touchez Partager, puis « Sur l'écran d'accueil ».</li><li>Lancez Guardian Angel depuis l'icône.</li></ol></div>
+   <div class="card" style="--c:var(--amber)"><h3>Web et ordinateur</h3><p class="mut">Sans installation, dans n'importe quel navigateur.</p><button class="btn" id="install" hidden>Installer l'application</button> <a class="btn ghost" href="/app.html">Ouvrir</a></div>
+  </div>
+ </div>
+</section>
+
+<footer class="wrap">Guardian Angel IA — collecte responsable et défense des données.</footer>
+<div class="lines" aria-hidden="true"><i></i><i></i><i></i></div>
+<script>
+{
+ let ev=null;const b=document.getElementById('install');
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});
+ b.addEventListener('click',async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;b.hidden=true});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

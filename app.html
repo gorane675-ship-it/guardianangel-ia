@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardian Angel IA — application</title>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#0e1116"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Guardian Angel IA est une plateforme multilingue (plus de 60 langues, traduction automatique) de web scraping et de défense contre le scraping : laboratoire BeautifulSoup sur du HTML collé, génération de code Python requests/BeautifulSoup/Pandas, analyse de journaux serveur pour repérer les robots, rapports, zone d'exercice et console d'administration de type PowerShell avec IA. Style plan de métro, lignes colorées sur fond blanc ou nuit.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6ea,#262c36);--card:light-dark(#f5f6f8,#161b22);--red:#e6261f;--blue:light-dark(#0a5cff,#4d8bff);--amber:#ffb400;--green:#00a05a;--acc:var(--blue)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em;font-weight:800}h2{font-size:clamp(26px,4vw,38px)}h3{font-size:19px}
+pre,.scroll{overflow-x:auto}code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}code{overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--line);padding:12px 14px;border-radius:8px;margin:8px 0;max-height:420px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}button.sm{min-height:34px;padding:0 12px;font-size:14px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+textarea{font-family:"JetBrains Mono",monospace;font-size:13.5px;min-height:160px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700;color:var(--mut)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.mut{color:var(--mut)}.small{font-size:13.5px}.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;background:var(--c,var(--mut))}
+.kpi b{display:block;font-size:40px;line-height:1;font-weight:800}.kpi span{color:var(--mut);font-size:14px}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c,var(--acc))}
+.note{border-inline-start:4px solid var(--amber);padding:8px 12px;background:var(--card);border-radius:0 8px 8px 0;margin:10px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+html.ga-locked body>header,html.ga-locked body>main,html.ga-locked body>footer,html.ga-locked #banner{display:none}
+.gaov{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+.gaov[hidden]{display:none}
+.gabox{width:min(100%,440px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.gabox h1{font-size:30px;margin:6px 0 4px}.gatabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}.gatabs button{min-height:36px;font-size:14px;background:transparent;color:var(--ink);border-color:var(--line)}.gatabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gamodal{position:fixed;inset:0;z-index:60;background:rgb(0 0 0/.55);display:grid;place-items:center;padding:16px;overflow:auto}.gamodal[hidden]{display:none}
+.gamodal .gabox{width:min(100%,560px)}.aiopt{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+</style>
+<div id="gaAuth" class="gaov" hidden>
+ <form id="gaAuthForm" class="gabox" autocomplete="on">
+  <div class="row"><svg width="42" height="42" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0e1116"/><path d="M14 50H32L44 38H56L68 50H86" stroke="#e6261f" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 62H32L44 50H56L68 62H86" stroke="#4d8bff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 74H32L44 62H56L68 74H86" stroke="#00a05a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="9" fill="#0e1116" stroke="#eef1f5" stroke-width="4"/></svg><b style="font-size:20px">Guardian Angel IA</b></div>
+  <h1>Bienvenue</h1>
+  <p class="mut small" style="margin:0">Connectez-vous avec votre e-mail. Aucun compte Claude ou Gemini n'est nécessaire.</p>
+  <div class="gatabs"><button type="button" data-m="in">Connexion</button><button type="button" data-m="up">Créer un compte</button><button type="button" data-m="reset">Mot de passe oublié</button></div>
+  <div><label for="gaName">Nom complet</label><input id="gaName" autocomplete="name"></div>
+  <div><label for="gaEmail">E-mail</label><input id="gaEmail" type="email" autocomplete="email" required></div>
+  <div><label for="gaPass">Mot de passe</label><input id="gaPass" type="password" autocomplete="current-password"></div>
+  <div><label for="gaPass2">Nouveau mot de passe</label><input id="gaPass2" type="password" autocomplete="new-password"></div>
+  <div class="row" style="margin-top:14px"><button id="gaAuthGo">Se connecter</button></div>
+  <p id="gaAuthMsg" class="small" style="min-height:1.4em;color:var(--amber)"></p>
+  <p class="mut small">Après la création du compte, confirmez votre e-mail, puis demandez votre accès à l'administrateur depuis l'accueil.</p>
+ </form>
+</div>
+<div id="gaAcc" class="gamodal" hidden>
+ <div class="gabox">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Mon compte</h2><button type="button" class="sm ghost" id="gaAccClose">Fermer</button></div>
+  <p class="mut small" id="gaAccEmail"></p>
+  <h3>Assistants IA (facultatifs)</h3>
+  <p class="mut small">Cochez un assistant pour l'utiliser dans la console, la traduction et l'analyse des pages. Votre clé API est chiffrée avec votre mot de passe avant d'être enregistrée dans votre compte.</p>
+  <div id="gaUnlock" class="note" hidden><b>Clés verrouillées.</b> Saisissez votre mot de passe pour les déverrouiller sur cet appareil.<div class="row" style="margin-top:8px"><input id="gaUnlockPw" type="password" autocomplete="current-password" style="flex:1" aria-label="Mot de passe"><button type="button" class="sm" id="gaUnlockGo">Déverrouiller</button></div><span id="gaUnlockMsg" class="small"></span></div>
+  <div class="aiopt"><label style="margin:0;color:var(--ink)"><input type="checkbox" id="gaOn_claude" style="width:auto;min-height:0"> Claude (Anthropic)</label>
+   <div id="gaBox_claude" hidden><label for="gaKey_claude">Clé API Claude</label><input id="gaKey_claude" type="password" autocomplete="off" placeholder="sk-ant-…"><label for="gaModel_claude">Modèle</label><input id="gaModel_claude" value="claude-sonnet-5-5"><div class="row" style="margin-top:8px"><button type="button" class="sm" id="gaSave_claude">Enregistrer</button><span id="gaState_claude" class="small mut"></span></div></div></div>
+  <div class="aiopt"><label style="margin:0;color:var(--ink)"><input type="checkbox" id="gaOn_gemini" style="width:auto;min-height:0"> Gemini (Google)</label>
+   <div id="gaBox_gemini" hidden><label for="gaKey_gemini">Clé API Gemini</label><input id="gaKey_gemini" type="password" autocomplete="off" placeholder="AIza…"><label for="gaModel_gemini">Modèle</label><input id="gaModel_gemini" value="gemini-2.5-flash"><div class="row" style="margin-top:8px"><button type="button" class="sm" id="gaSave_gemini">Enregistrer</button><span id="gaState_gemini" class="small mut"></span></div></div></div>
+  <label for="gaPref">Assistant préféré</label><select id="gaPref"><option value="">Automatique</option><option value="claude">Claude</option><option value="gemini">Gemini</option></select>
+  <div class="row" style="margin-top:16px"><button type="button" class="ghost" id="gaLogout">Se déconnecter</button></div>
+ </div>
+</div>
+<div id="gaAsk" class="gamodal" hidden><div class="gabox"><h3>Ajouter un assistant</h3><p id="gaAskTxt"></p><div class="row"><button type="button" id="gaAskYes">Oui, ajouter mon compte</button><button type="button" class="ghost" id="gaAskNo">Non</button></div></div></div>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:4px solid var(--ink)}
+.top{display:flex;align-items:center;gap:14px;padding:10px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;color:inherit}
+.logo i{width:26px;height:26px;border-radius:50%;border:6px solid var(--acc);display:block}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:8px 12px;border-radius:999px;display:flex;align-items:center;gap:6px}
+nav a i{width:10px;height:10px;border-radius:50%;background:var(--c)}nav a.on{background:var(--ink);color:var(--bg)}
+#who{margin-inline-start:auto;font-size:14px}
+#banner:empty{display:none}#banner{background:var(--amber);color:#111;padding:8px 18px;font-size:14px;font-weight:600}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top"><a class="logo" href="#accueil"><i></i><span id="appName">Guardian Angel IA</span></a><span id="who" class="mut">Connexion…</span><button type="button" class="sm ghost" id="gaAccBtn">Mon compte</button><span class="row" style="gap:6px"><select id="lang" aria-label="Langue / Language" style="width:auto;min-height:38px;padding:4px 8px" data-nt></select><input id="langOther" placeholder="Langue…" style="width:130px;min-height:38px" hidden><button id="langGo" class="sm" hidden>OK</button><span id="trInfo" class="small mut" data-nt></span></span></div>
+  <nav id="nav" aria-label="Sections"></nav>
+ </div>
+</header>
+<div id="banner"></div>
+
+<main class="wrap">
+
+<!-- ACCUEIL -->
+<style>
+.hero{padding:28px 0 8px}.hero h1{font-size:clamp(32px,5.5vw,52px);max-width:16ch}
+.metro{width:100%;height:auto;display:block;margin:10px 0 6px}.metro text{font:700 15px Figtree,sans-serif;fill:var(--ink)}
+.metro a:hover circle{r:15}
+</style>
+<section class="view" id="v-accueil">
+ <div class="hero">
+  <h1>Collectez le web. Défendez vos données.</h1>
+  <p class="mut" style="max-width:62ch">Une seule ligne : télécharger une page, l'explorer, extraire, ranger dans un DataFrame, analyser — puis repérer qui scrape vos sites et produire les rapports pour vos clients.</p>
+  <svg class="metro" viewBox="0 0 960 250" role="img" aria-label="Plan de la ligne Guardian Angel">
+   <path d="M30 70 H300 L360 130 H600" stroke="#e6261f" stroke-width="14" fill="none" stroke-linecap="round"/>
+   <path d="M600 130 H700 L760 70 H930" stroke="#0a5cff" stroke-width="14" fill="none" stroke-linecap="round"/>
+   <path d="M600 130 L660 190 H930" stroke="#00a05a" stroke-width="14" fill="none" stroke-linecap="round"/>
+   <g fill="var(--bg)" stroke="var(--ink)" stroke-width="5">
+    <a href="#labo"><circle cx="40" cy="70" r="12"/></a><a href="#pipeline"><circle cx="170" cy="70" r="12"/></a><a href="#labo"><circle cx="300" cy="70" r="12"/></a>
+    <a href="#labo"><circle cx="470" cy="130" r="12"/></a><a href="#pipeline"><circle cx="600" cy="130" r="16"/></a>
+    <a href="#labo"><circle cx="830" cy="70" r="12"/></a><a href="#defense"><circle cx="760" cy="190" r="12"/></a><a href="#rapports"><circle cx="900" cy="190" r="12"/></a>
+   </g>
+   <text x="20" y="40">Télécharger</text><text x="140" y="40">Explorer</text><text x="268" y="40">Extraire</text>
+   <text x="420" y="165">Tout extraire</text><text x="560" y="100">DataFrame</text>
+   <text x="795" y="40">Analyser</text><text x="725" y="228">Défendre</text><text x="860" y="228">Rapporter</text>
+  </svg>
+ </div>
+ <div class="grid" id="homeKpis"></div>
+ <div id="subBox" class="card" style="margin-top:18px" hidden>
+  <h3>S'abonner</h3>
+  <p class="mut small">Paiement sécurisé par CinetPay (Mobile Money ou carte). Votre accès s'ouvre automatiquement dès que le paiement est confirmé.</p>
+  <div id="subPlans" class="grid" style="gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))"></div>
+  <p id="subMsg" class="small" role="status" style="margin-top:10px"></p>
+ </div>
+ <div id="requestBox" class="card" style="margin-top:18px" hidden>
+  <h3>Demander un accès</h3>
+  <p class="mut small">Vous pouvez vous abonner ci-dessus, ou demander un accès démo à l'administrateur en décrivant votre structure et votre besoin.</p>
+  <label for="rqOrg">Société ou organisation</label><input id="rqOrg" placeholder="Ex. Société Lagune SA">
+  <label for="rqNote">Votre besoin</label><input id="rqNote" placeholder="Ex. protéger notre catalogue en ligne">
+  <div class="row" style="margin-top:12px"><button id="rqSend">Envoyer la demande</button><span id="rqMsg" class="mut small"></span></div>
+ </div>
+ <div class="card" style="margin-top:18px">
+  <h3>Les cinq défis, et la position de Guardian</h3>
+  <table class="stack"><thead><tr><th>Défi</th><th>Réponse dans l'application</th></tr></thead><tbody>
+   <tr><td>Pages complexes et dynamiques</td><td>Sélecteurs CSS robustes dans le labo ; code Playwright généré pour les pages rendues en JavaScript.</td></tr>
+   <tr><td>Pièges honeypot</td><td>Seul le contenu visible est extrait (liens cachés ignorés) ; côté défense, vos propres pièges signalent les robots.</td></tr>
+   <tr><td>CAPTCHA</td><td>Traité comme un signal d'arrêt : Guardian ne les contourne pas. Il propose l'API officielle ou une demande d'accès au propriétaire.</td></tr>
+   <tr><td>Blocage IP</td><td>Le code généré respecte robots.txt, un délai entre requêtes et un User-Agent honnête : il évite d'être bloqué au lieu de masquer son identité.</td></tr>
+   <tr><td>Charge sur les serveurs</td><td>Délai et pagination limités par défaut ; côté défense, limites de débit prêtes à coller.</td></tr>
+  </tbody></table>
+ </div>
+</section>
+
+<!-- LABO -->
+<style>.golive{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--green);color:#fff;font-weight:800;text-decoration:none}.split{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}.tree details{margin-inline-start:14px}.tree summary{cursor:pointer}.tree .t{color:var(--mut);font-size:12px}</style>
+<section class="view" id="v-labo" hidden>
+ <h2 style="margin-top:24px">Labo scraping</h2>
+ <p class="mut">Collez le code source d'une page (Ctrl+U dans le navigateur) ou gardez l'exemple. Chaque opération est exécutée ici comme BeautifulSoup le ferait, et le code Python équivalent est écrit à droite. <span class="small">Exemple : catalogue fictif.</span></p>
+ <div class="split">
+  <div>
+   <label for="url">URL cible</label><div class="row" style="flex-wrap:nowrap"><input id="url" value="https://exemple.com/catalogue" style="flex:1"><button type="button" id="goLive" class="golive" style="border:0">▶ Démarrer</button></div><p id="liveMsg" class="mut small" style="margin:6px 0 0">Démarrer télécharge la page cible avec le robot Guardian, la place ci-dessous puis lance l'extraction et le DataFrame. <a href="/labo.html" target="_blank">Explorer plusieurs pages d'un site</a></p><details style="margin-top:8px"><summary class="small" style="cursor:pointer">Page protégée par une connexion (cours, espace membre…)</summary><p class="mut small">À utiliser uniquement pour des contenus auxquels vous avez légitimement accès. Choisissez une méthode :</p><label for="ckIn">Méthode 1 — cookie de session (copié depuis votre navigateur connecté)</label><input id="ckIn" autocomplete="off" placeholder="nom=valeur; autre=valeur"><label>Méthode 2 — identifiant et mot de passe</label><div class="grid" style="gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><input id="lgUrl" placeholder="Adresse de la page de connexion" aria-label="Adresse de la page de connexion"><input id="lgUser" autocomplete="off" placeholder="Identifiant" aria-label="Identifiant"><input id="lgPass" type="password" autocomplete="off" placeholder="Mot de passe" aria-label="Mot de passe"><input id="lgUf" placeholder="Nom du champ identifiant (facultatif)" aria-label="Nom du champ identifiant"><input id="lgPf" placeholder="Nom du champ mot de passe (facultatif)" aria-label="Nom du champ mot de passe"></div><p class="mut small">Le mot de passe sert une seule fois à ouvrir la session ; il n'est pas enregistré. Le cookie obtenu est replacé dans la méthode 1 pour les pages suivantes.</p></details>
+   <label for="src">Code HTML de la page</label><textarea id="src" style="min-height:220px"></textarea>
+   <div class="row"><label style="margin:0"><input type="checkbox" id="dyn" style="width:auto;min-height:0"> Page dynamique (JavaScript) → Playwright</label>
+   <label style="margin:0"><input type="checkbox" id="pages" style="width:auto;min-height:0"> Pagination (1 à 5, délai poli)</label></div>
+   <label for="op">Opération</label>
+   <select id="op">
+    <option value="prettify">Prettifier le HTML (soup.prettify)</option>
+    <option value="arbre">Naviguer dans la structure / types d'éléments</option>
+    <option value="enfants">Sélection d'une balise et de ses enfants</option>
+    <option value="p">Extraire le texte des balises p</option>
+    <option value="find">find — premier élément</option>
+    <option value="find_all" selected>find_all — tous les éléments</option>
+    <option value="classe">Recherche par classe</option>
+    <option value="id">Recherche par ID</option>
+    <option value="css">Sélecteurs CSS (soup.select)</option>
+   </select>
+   <div class="grid" style="gap:10px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
+    <div><label for="tag">Balise</label><input id="tag" value="h3"></div>
+    <div><label for="cls">Classe</label><input id="cls"></div>
+    <div><label for="idv">ID</label><input id="idv"></div>
+    <div><label for="lim">Limite</label><input id="lim" type="number" min="0" value="0"></div>
+   </div>
+   <label for="css">Sélecteur CSS</label><input id="css" value="#catalogue .produit h3">
+   <div class="row" style="margin-top:12px"><button id="run">Exécuter</button><span id="runInfo" class="mut small"></span></div>
+   <div id="out" style="margin-top:12px"></div>
+  </div>
+  <div>
+   <div class="row" style="justify-content:space-between"><h3 style="margin:14px 0 0">Code Python équivalent</h3><button class="sm ghost" data-copy="py">Copier</button></div>
+   <pre id="py"></pre>
+  </div>
+ </div>
+ <div class="card" style="margin-top:22px">
+  <h3>Combiner les données dans un DataFrame</h3>
+  <p class="mut small">Un sélecteur pour chaque enregistrement, puis une ligne par colonne : <code>nom = sélecteur</code> ou <code>nom = sélecteur@attribut</code>.</p>
+  <div class="split">
+   <div><label for="rowSel">Chaque enregistrement</label><input id="rowSel" value="#catalogue .produit">
+    <label style="margin-top:10px"><input type="checkbox" id="skipHidden" checked style="width:auto;min-height:0"> Ignorer les éléments cachés (pièges)</label></div>
+   <div><label for="fields">Colonnes</label><textarea id="fields" style="min-height:120px">titre = h3
+categorie = .categorie
+prix = .prix
+note = .note@data-note
+stock = .stock
+lien = a.fiche@href</textarea></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button id="buildDf">Construire le DataFrame</button><button class="ghost" id="copyCsv">Copier en CSV</button><span id="dfInfo" class="mut small"></span></div>
+  <div class="scroll" id="df" style="margin-top:12px"></div>
+  <h3 style="margin-top:18px">Analyse des données</h3>
+  <div id="stats" class="grid"></div>
+  <div class="row" style="margin-top:12px"><label for="col" style="margin:0">Graphique de la colonne</label><select id="col" style="width:auto"></select></div>
+  <div id="chart" style="margin-top:10px"></div>
+ </div>
+</section>
+
+<!-- PIPELINE -->
+<style>.steps{position:relative;padding-inline-start:38px}.steps::before{content:"";position:absolute;inset-inline-start:12px;top:8px;bottom:8px;width:8px;border-radius:4px;background:linear-gradient(var(--red),var(--acc) 60%,var(--green))}.step{position:relative;margin:0 0 22px}.step::before{content:"";position:absolute;inset-inline-start:-34px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}</style>
+<section class="view" id="v-pipeline" hidden>
+ <h2 style="margin-top:24px">Canevas : de la page au DataFrame</h2>
+ <p class="mut">Les étapes d'un projet réel. Le code suit l'URL saisie dans le labo.</p>
+ <div class="steps" id="steps"></div>
+ <h2 style="margin-top:30px">Classes et identifiants avec BeautifulSoup</h2>
+ <div class="steps" id="lessons"></div>
+</section>
+
+<!-- DEFENSE -->
+<section class="view" id="v-defense" hidden>
+ <h2 style="margin-top:24px">Zone défense : qui scrape vos données, et d'où ?</h2>
+ <p class="mut">Collez le journal d'accès de votre serveur web (format Apache/Nginx « combined »). Guardian repère les robots par leur débit, leur signature, les pièges touchés et les zones interdites. <span class="small">Le journal pré-rempli est un exemple avec des adresses de documentation.</span></p>
+ <div class="split">
+  <div><label for="logs">Journal d'accès</label><textarea id="logs" style="min-height:200px"></textarea></div>
+  <div>
+   <label for="org">Client protégé</label><input id="org" placeholder="Ex. Société Lagune SA">
+   <label for="honey">Chemin piège (honeypot) de votre site</label><input id="honey" value="/piege-ne-pas-suivre">
+   <label for="dis">Chemins interdits dans robots.txt (virgules)</label><input id="dis" value="/admin,/prive,/api/interne">
+   <label for="thr">Seuil de débit humain (requêtes/minute)</label><input id="thr" type="number" value="30" min="1">
+   <div class="row" style="margin-top:12px"><button id="analyze">Analyser le journal</button><button class="ghost" id="saveAll">Enregistrer les incidents</button></div>
+   <p id="defMsg" class="mut small"></p>
+  </div>
+ </div>
+ <div class="grid" id="defKpis" style="margin-top:16px"></div>
+ <div class="scroll" id="defTable" style="margin-top:12px"></div>
+ <div class="split" style="margin-top:18px">
+  <div><div class="row" style="justify-content:space-between"><h3 style="margin:0">Règles de blocage prêtes à coller</h3><button class="sm ghost" data-copy="rules">Copier</button></div><pre id="rules">Lancez une analyse.</pre></div>
+  <div><div class="row" style="justify-content:space-between"><h3 style="margin:0">Avis aux scrapers</h3><button class="sm ghost" data-copy="avis">Copier</button></div><pre id="avis">Lancez une analyse.</pre></div>
+ </div>
+ <p class="note small">Guardian analyse les journaux que vous lui donnez : il ne surveille pas le réseau à votre insu. Pour un téléphone ou un PC, exportez les journaux du pare-feu ou du serveur concerné.</p>
+</section>
+
+<!-- RAPPORTS -->
+<section class="view" id="v-rapports" hidden>
+ <h2 style="margin-top:24px">Rapports clients</h2>
+ <div class="row"><div style="flex:1 1 200px"><label for="rpOrg">Client</label><select id="rpOrg"></select></div>
+  <div style="flex:1 1 200px"><label for="rpPer">Période</label><select id="rpPer"><option value="mois">Mensuel (mois en cours)</option><option value="trimestre">Trimestriel</option><option value="annee">Annuel</option></select></div></div>
+ <div id="rpOut" style="margin-top:16px"></div>
+ <div class="row" style="margin-top:12px"><button class="ghost" data-copy="rpText">Copier le rapport</button><span id="rpAdmin" class="row"></span><span id="rpMsg" class="mut small"></span></div>
+ <pre id="rpText" hidden></pre>
+ <div id="myReports" style="margin-top:20px"></div>
+</section>
+
+<!-- EXERCICES -->
+<section class="view" id="v-exercices" hidden>
+ <h2 style="margin-top:24px">Zone exercice</h2>
+ <p class="mut">Entraînez-vous sur la page d'exemple du labo : écrivez le sélecteur CSS qui trouve exactement les bons éléments. Votre progression est privée.</p>
+ <div class="row"><div class="bar" style="flex:1;height:14px"><i id="exBar" style="width:0;--c:var(--green)"></i></div><b id="exScore">0/8</b></div>
+ <div id="exList" style="margin-top:16px"></div>
+</section>
+
+<!-- MESSAGES -->
+<section class="view" id="v-messages" hidden>
+ <h2 style="margin-top:24px">Messages</h2>
+ <div id="compose" class="card" hidden>
+  <h3>Envoyer un message</h3>
+  <label for="msgTo">Destinataire</label><select id="msgTo"></select>
+  <label for="msgText">Message</label><textarea id="msgText" style="min-height:90px;font-family:inherit;font-size:16px"></textarea>
+  <div class="row" style="margin-top:12px"><button id="msgSend">Envoyer</button><span id="msgInfo" class="mut small"></span></div>
+ </div>
+ <div id="inbox" style="margin-top:16px"></div>
+</section>
+
+<!-- ADMIN -->
+<section class="view" id="v-admin" hidden>
+ <h2 style="margin-top:24px">Administration</h2>
+ <div class="grid">
+  <div class="card"><h3>Demandes d'accès</h3><div id="reqList" class="mut">Aucune demande.</div></div>
+  <div class="card">
+   <h3>Ajouter un compte</h3>
+   <label for="pplQ">Rechercher une personne invitée</label><input id="pplQ" placeholder="Nom ou e-mail">
+   <div id="pplRes"></div>
+   <div class="grid" style="gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+    <div><label for="nRole">Rôle</label><select id="nRole"><option value="client">Client</option><option value="special">Compte spécial</option><option value="admin">Administrateur</option></select></div>
+    <div><label for="nPlan">Offre</label><select id="nPlan"><option value="gratuit">Gratuit</option><option value="demo" selected>Démo</option><option value="payant">Payant</option></select></div>
+    <div><label for="nDays">Jours de démo</label><input id="nDays" type="number" value="15" min="1"></div>
+    <div><label for="nFreq">Rapports</label><select id="nFreq"><option>mensuel</option><option>trimestriel</option><option>annuel</option></select></div>
+   </div>
+   <label for="nOrg">Société</label><input id="nOrg">
+   <div class="row" style="margin-top:12px"><button id="nSave" disabled>Créer le compte</button><span id="nInfo" class="mut small"></span></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:18px"><h3>Comptes</h3><div class="scroll" id="acctTable"></div>
+  <p class="mut small">Les personnes créent d'abord leur compte sur l'application. Celles qui paient via CinetPay passent automatiquement en offre payante ; vous pouvez aussi attribuer un rôle et une offre à la main ici. Le rôle « Administrateur » donne tous les droits.</p></div>
+ <div class="card" style="margin-top:18px">
+  <h3>Offres et prix (CinetPay)</h3>
+  <p class="mut small">Fixez vos offres. Les utilisateurs paient via CinetPay sans voir vos numéros ; l'accès payant s'ouvre tout seul après confirmation du paiement. Prix en FCFA, entre 100 et 2 500 000.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Nom de l'offre</th><th>Prix (FCFA)</th><th>Durée (jours)</th><th>Active</th><th></th></tr></thead><tbody id="plRows"></tbody></table></div>
+  <div class="row" style="margin-top:12px"><button class="ghost" id="plAdd">+ Ajouter une offre</button><button id="plSave">Enregistrer les offres</button><span id="plInfo" class="mut small"></span></div>
+  <h3 style="margin-top:18px">Paiements reçus</h3><div class="scroll" id="payTable"><p class="mut">Aucun paiement pour l'instant.</p></div>
+ </div>
+ <div class="card" style="margin-top:18px">
+  <h3>Personnaliser l'application</h3>
+  <div class="grid" style="gap:10px">
+   <div><label for="cName">Nom de l'application</label><input id="cName"></div>
+   <div><label for="cAcc">Couleur principale</label><input id="cAcc" type="color" value="#0a5cff"></div>
+  </div>
+  <label>Modules visibles pour les utilisateurs</label><div class="row" id="cMods"></div>
+  <label>Intelligence artificielle de la console</label>
+  <div class="row"><label style="margin:0"><input type="checkbox" id="cAi" style="width:auto;min-height:0"> IA activée dans la console (Claude ou Gemini, selon le compte de chacun)</label>
+   <select id="cMode" style="width:auto"><option value="manuel">Mode manuel (je valide)</option><option value="auto">Mode automatique</option></select></div>
+  <div class="row" style="margin-top:12px"><button id="cSave">Enregistrer</button><span id="cInfo" class="mut small"></span></div>
+ </div>
+</section>
+
+<!-- CONSOLE -->
+<style>#term{background:#0c1020;color:#d7e2ff;border-radius:12px;padding:14px;min-height:380px;max-height:62vh;overflow:auto;font:13.5px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}#term .p{color:#ffb400}#term .e{color:#ff6b6b}#term .ok{color:#4ade80}#term .ai{color:#93c5fd}#term button{min-height:30px;font-size:13px;margin-top:4px;background:#ffb400;color:#111;border-color:#ffb400}.cl{display:flex;gap:8px;align-items:center;background:#0c1020;border-radius:12px;padding:6px 10px;margin-top:8px}.cl span{color:#ffb400;font:13.5px "JetBrains Mono",monospace;flex:none}.cl input{background:transparent;border:0;color:#fff;font-family:"JetBrains Mono",monospace}</style>
+<section class="view" id="v-console" hidden>
+ <h2 style="margin-top:24px">Console d'administration</h2>
+ <p class="mut">Commandes de style PowerShell. Tapez <code>help</code>. Collecte web : <code>Invoke-WebRequest -Uri https://…</code>. Avec Claude ou Gemini activé (Mon compte), écrivez aussi en français : « donne 30 jours de démo à Lagune » ou « résume cette page ».</p><div id="cxModal" class="gamodal" hidden><form id="cxForm" class="gabox" autocomplete="off"><h3>Connexion au site</h3><p id="cxSite" class="mut small"></p><label for="cxUser">Identifiant</label><input id="cxUser" autocomplete="off"><label for="cxPass">Mot de passe</label><input id="cxPass" type="password" autocomplete="off"><div class="row" style="margin-top:12px"><button>Se connecter</button><button type="button" class="ghost" id="cxCancel">Annuler</button></div><p class="small mut">Le mot de passe sert une seule fois à ouvrir la session ; il n'est ni affiché ni enregistré.</p></form></div>
+ <div id="term" role="log" aria-live="polite"></div>
+ <form class="cl" id="termForm"><span id="ps">PS GA:\&gt;</span><input id="cmd" autocomplete="off" spellcheck="false" aria-label="Commande"></form>
+</section>
+
+</main>
+<footer class="wrap mut small" style="padding:30px 18px">Guardian Angel IA — collecte responsable et défense des données.</footer>
+
+<script src="/vendor/supabase.js"></script>
+<script src="/ga-platform.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmtD=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'—';
+const DAY=864e5;
+const S={db:null,user:null,sample:null,me:'local',owner:false,editor:false,local:true,acct:null,accounts:{},requests:{},messages:[],inbox:[],incidents:[],myReports:[],names:{},progress:{},
+ config:{name:'Guardian Angel IA',accent:'',mods:{labo:true,pipeline:true,defense:true,rapports:true,exercices:true,messages:true},ai:false,mode:'manuel'}};
+
+/* ---------- Exemple HTML ---------- */
+const PRODUITS=[['Les Soleils des indépendances','Roman',4500,5,1],['Allah n\'est pas obligé','Roman',5200,4,1],['Une si longue lettre','Roman',3800,5,0],['Python pour les nuls','Informatique',12500,4,1],['Apprendre le web scraping','Informatique',15000,5,1],['Atlas de Côte d\'Ivoire','Géographie',18000,3,0],['Cuisine ivoirienne','Cuisine',7500,4,1],['Contes de la lagune','Jeunesse',3000,5,1]];
+const SAMPLE=`<!DOCTYPE html>
+<html lang="fr">
+<head><title>Librairie Lagune — Catalogue</title></head>
+<body>
+<header id="entete"><h1>Librairie Lagune</h1><nav><a href="/">Accueil</a> <a href="/catalogue">Catalogue</a></nav></header>
+<!-- Catalogue généré le 17/12 -->
+<main>
+<h2>Nos meilleures ventes</h2>
+<section id="catalogue">
+${PRODUITS.map((p,i)=>`<article class="produit${p[4]?' en-stock':''}" data-id="${i+1}">
+  <h3>${p[0]}</h3>
+  <span class="categorie">${p[1]}</span>
+  <p class="prix">${p[2].toLocaleString('fr-FR')} FCFA</p>
+  <span class="note" data-note="${p[3]}">${'★'.repeat(p[3])}</span>
+  <span class="stock">${p[4]?'En stock':'Rupture'}</span>
+  <a class="fiche" href="/livre/${i+1}">Voir la fiche</a>
+</article>`).join('\n')}
+<a href="/piege-ne-pas-suivre" style="display:none" class="fiche">Lien piège invisible</a>
+</section>
+<h2>À propos</h2>
+<section id="apropos">
+<p>Librairie indépendante au cœur d'Abidjan depuis 1998.</p>
+<p>Livraison dans toute la Côte d'Ivoire sous 48 heures.</p>
+</section>
+</main>
+<footer><p class="contact">Contact : contact@librairie-lagune.exemple</p></footer>
+</body>
+</html>`;
+$('#src').value=SAMPLE;
+const parse=()=>new DOMParser().parseFromString($('#src').value,'text/html');
+const VOID=new Set(['area','base','br','col','embed','hr','img','input','link','meta','source','track','wbr']);
+const txt=el=>el.textContent.trim().replace(/\s+/g,' ');
+const hidden=el=>{for(let n=el;n&&n.nodeType===1;n=n.parentElement){const st=(n.getAttribute('style')||'').replace(/\s/g,'');if(n.hasAttribute('hidden')||/display:none|visibility:hidden/.test(st)||n.getAttribute('aria-hidden')==='true')return true}return false};
+
+/* ---------- Navigation ---------- */
+const TABS=[['accueil','Accueil','var(--ink)'],['labo','Labo scraping','var(--red)'],['pipeline','Canevas','var(--red)'],['defense','Zone défense','var(--green)'],['rapports','Rapports','var(--green)'],['exercices','Zone exercice','var(--amber)'],['messages','Messages','var(--acc)'],['admin','Administration','var(--acc)'],['console','Console PS','var(--acc)']];
+const isAdmin=()=>S.local||S.owner||S.editor;
+function role(){if(isAdmin())return'admin';return S.acct?.role||'aucun'}
+function plan(){const a=S.acct;if(!a)return'aucun';if((a.plan==='demo'||a.plan==='payant')&&a.until&&a.until<Date.now())return'expiré';return a.plan}
+function allowed(t){
+ const r=role();if(r==='admin')return true;
+ if(t==='accueil')return true;if(t==='admin'||t==='console')return false;
+ if(S.config.mods&&S.config.mods[t]===false)return false;
+ if(r==='special')return['labo','pipeline','exercices','defense','messages','rapports'].includes(t);
+ if(r==='client'){const p=plan();if(['defense','messages'].includes(t))return true;return(p==='demo'||p==='payant')&&['labo','pipeline','rapports'].includes(t)}
+ return false}
+function renderNav(){$('#nav').innerHTML=TABS.filter(t=>allowed(t[0])).map(t=>`<a href="#${t[0]}" style="--c:${t[2]}"><i></i>${t[1]}</a>`).join('');route()}
+function route(){let h=location.hash.slice(1)||'accueil';if(!TABS.some(t=>t[0]===h)||!allowed(h))h='accueil';$$('.view').forEach(v=>v.hidden=v.id!=='v-'+h);$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));if(h==='rapports')renderReport();if(h==='console')$('#cmd').focus({preventScroll:true})}
+addEventListener('hashchange',route);
+
+/* ---------- Copie ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=$('#'+b.dataset.copy).textContent;navigator.clipboard?.writeText(t).then(()=>{b.textContent='Copié ✓';setTimeout(()=>b.textContent='Copier',1500)},()=>{b.textContent='Sélectionnez le texte'})});
+
+/* ---------- LABO ---------- */
+function pretty(n,d=0){const p='  '.repeat(d);if(n.nodeType===3){const t=n.textContent.trim();return t?p+t+'\n':''}if(n.nodeType===8)return p+'<!--'+n.textContent+'-->\n';if(n.nodeType===10)return'<!DOCTYPE html>\n';if(n.nodeType===9){let s='';for(const c of n.childNodes)s+=pretty(c,0);return s}if(n.nodeType!==1)return'';const tag=n.tagName.toLowerCase();const a=[...n.attributes].map(x=>` ${x.name}="${x.value}"`).join('');let s=p+`<${tag}${a}>\n`;for(const c of n.childNodes)s+=pretty(c,d+1);if(!VOID.has(tag))s+=p+`</${tag}>\n`;return s}
+let nodes=0;
+function tree(n,d=0){if(++nodes>500)return'';if(n.nodeType===3){const t=n.textContent.trim();return t?`<div><span class="t">NavigableString</span> ${esc(t.slice(0,80))}</div>`:''}if(n.nodeType===8)return`<div><span class="t">Comment</span> ${esc(n.textContent.trim())}</div>`;if(n.nodeType!==1)return'';const tag=n.tagName.toLowerCase();const at=[...n.attributes].map(x=>`${x.name}="${x.value}"`).join(' ');const kids=[...n.childNodes].map(c=>tree(c,d+1)).join('');return`<details ${d<3?'open':''}><summary><span class="t">Tag</span> <b>&lt;${esc(tag)}${at?' '+esc(at):''}&gt;</b></summary>${kids}</details>`}
+const sel=()=>{const t=$('#tag').value.trim()||'*',c=$('#cls').value.trim(),i=$('#idv').value.trim();let s=t;if(i)s+='#'+CSS.escape(i);if(c)s+=c.split(/\s+/).map(x=>'.'+CSS.escape(x)).join('');return s};
+function resTable(els){if(!els.length)return'<p class="mut">Aucun élément trouvé.</p>';return`<table class="stack"><thead><tr><th>#</th><th>Balise</th><th>Attributs</th><th>Texte</th></tr></thead><tbody data-nt>${els.slice(0,200).map((e,i)=>`<tr><td>${i+1}</td><td class="mono">${esc(e.tagName.toLowerCase())}</td><td class="mono small">${esc([...e.attributes].map(a=>a.name+'="'+a.value+'"').join(' '))}</td><td>${esc(txt(e).slice(0,140))}${hidden(e)?' <span class="tag" style="--c:var(--red)">caché</span>':''}</td></tr>`).join('')}</tbody></table>`}
+function run(){
+ const doc=parse(),op=$('#op').value,lim=+$('#lim').value||0;let html='',n=0;
+ try{
+ if(op==='prettify'){const p=document.createElement('pre');p.textContent=pretty(doc);$('#out').replaceChildren(p);n=doc.querySelectorAll('*').length;$('#runInfo').textContent=n+' balises';return gen()}
+ if(op==='arbre'){nodes=0;html=`<div class="card tree small">${tree(doc.documentElement)}</div><p class="mut small">Types : <b>Tag</b> (balise), <b>NavigableString</b> (texte), <b>Comment</b> (commentaire), <b>BeautifulSoup</b> (le document entier).</p>`;n=nodes}
+ else if(op==='enfants'){const el=doc.querySelector(sel());if(el){const kids=[...el.children];html=`<p>Balise <b class="mono">${esc(el.tagName.toLowerCase())}</b> — parent : <span class="mono">${esc(el.parentElement?.tagName.toLowerCase()||'—')}</span>, ${kids.length} enfants :</p>`+resTable(kids);n=kids.length}else html=resTable([])}
+ else if(op==='p'){const els=[...doc.querySelectorAll('p')];html=resTable(els);n=els.length}
+ else if(op==='find'){const el=doc.querySelector(sel());html=resTable(el?[el]:[]);n=el?1:0}
+ else if(op==='find_all'){let els=[...doc.querySelectorAll(sel())];if(lim)els=els.slice(0,lim);html=resTable(els);n=els.length}
+ else if(op==='classe'){const c=$('#cls').value.trim()||'produit';let els=[...doc.getElementsByClassName(c)];if(lim)els=els.slice(0,lim);html=resTable(els);n=els.length}
+ else if(op==='id'){const el=doc.getElementById($('#idv').value.trim()||'catalogue');html=resTable(el?[el]:[]);n=el?1:0}
+ else if(op==='css'){const els=[...doc.querySelectorAll($('#css').value||'*')];html=resTable(els);n=els.length}
+ }catch(e){html=`<p class="tag" style="--c:var(--red)">Sélecteur invalide : ${esc(e.message)}</p>`}
+ $('#out').innerHTML=html;$('#runInfo').textContent=n+' résultat(s)';gen()}
+const py=s=>JSON.stringify(s);
+function fetchCode(){const u=$('#url').value.trim()||'https://exemple.com';
+ const head=`import time
+import requests
+from urllib import robotparser
+from urllib.parse import urljoin
+from bs4 import BeautifulSoup
+import pandas as pd
+
+URL = ${py(u)}
+HEADERS = {"User-Agent": "GuardianAngelIA/1.0 (+mailto:contact@votre-societe.com)"}
+DELAI = 2  # secondes entre deux requêtes : on ménage le serveur
+
+# 0. Respecter robots.txt
+rp = robotparser.RobotFileParser()
+rp.set_url(urljoin(URL, "/robots.txt")); rp.read()
+if not rp.can_fetch(HEADERS["User-Agent"], URL):
+    raise SystemExit("robots.txt interdit cette page : demandez l'accès ou utilisez l'API officielle.")
+`;
+ const get=$('#dyn').checked?`
+# 1. Télécharger la page rendue par JavaScript (pip install playwright && playwright install chromium)
+from playwright.sync_api import sync_playwright
+def telecharger(url):
+    with sync_playwright() as p:
+        nav = p.chromium.launch()
+        page = nav.new_page(user_agent=HEADERS["User-Agent"])
+        page.goto(url, wait_until="networkidle")
+        html = page.content()
+        nav.close()
+    return html
+`:`
+# 1. Télécharger la page (requête GET)
+def telecharger(url):
+    r = requests.get(url, headers=HEADERS, timeout=20)
+    if r.status_code in (403, 429):
+        raise SystemExit("Accès refusé ou trop de requêtes : on s'arrête et on ralentit.")
+    r.raise_for_status()
+    return r.text
+`;
+ const load=$('#pages').checked?`
+pages = []
+for n in range(1, 6):
+    pages.append(telecharger(f"{URL}?page={n}"))
+    time.sleep(DELAI)
+soup = BeautifulSoup("".join(pages), "html.parser")
+`:`
+soup = BeautifulSoup(telecharger(URL), "html.parser")
+`;
+ return head+get+load}
+function opCode(){const op=$('#op').value,t=$('#tag').value.trim(),c=$('#cls').value.trim(),i=$('#idv').value.trim(),l=+$('#lim').value||0;
+ const args=[t?py(t):''].filter(Boolean);if(c)args.push('class_='+py(c));if(i)args.push('id='+py(i));
+ switch(op){
+ case'prettify':return'\n# Prettifier le HTML\nprint(soup.prettify())\n';
+ case'arbre':return`\n# Naviguer dans la structure et comprendre les types
+print(type(soup).__name__)            # BeautifulSoup
+print(soup.title, soup.title.string)  # Tag, NavigableString
+for enfant in soup.body.children:
+    print(type(enfant).__name__, getattr(enfant, "name", None))
+h2 = soup.find("h2")
+print(h2.parent.name, h2.find_next_sibling().name)
+`;
+ case'enfants':return`\n# Sélection d'une balise et de ses enfants
+balise = soup.find(${args.join(', ')})
+for enfant in balise.find_all(recursive=False):
+    print(enfant.name, enfant.get_text(strip=True))
+`;
+ case'p':return'\n# Extraire le texte des balises p\nfor p in soup.find_all("p"):\n    print(p.get_text(strip=True))\n';
+ case'find':return`\n# find : premier élément trouvé (ou None)\nel = soup.find(${args.join(', ')})\nprint(el.get_text(strip=True) if el else "Rien trouvé")\n`;
+ case'find_all':return`\n# find_all : tous les éléments\nfor el in soup.find_all(${args.concat(l?['limit='+l]:[]).join(', ')}):\n    print(el.get_text(strip=True))\n`;
+ case'classe':return`\n# Recherche par classe (class_ car class est un mot réservé)\nfor el in soup.find_all(class_=${py(c||'produit')}):\n    print(el.get_text(" ", strip=True))\n`;
+ case'id':return`\n# Recherche par ID (unique dans la page)\nbloc = soup.find(id=${py(i||'catalogue')})\nprint(bloc.get_text(" ", strip=True))\n`;
+ case'css':return`\n# Sélecteurs CSS\nfor el in soup.select(${py($('#css').value)}):\n    print(el.get_text(strip=True))\n`}return''}
+function fieldsDef(){return $('#fields').value.split('\n').map(l=>l.trim()).filter(l=>l.includes('=')).map(l=>{const[k,...r]=l.split('=');const v=r.join('=').trim();const at=v.lastIndexOf('@');return{name:k.trim(),sel:at>0?v.slice(0,at).trim():v,attr:at>0?v.slice(at+1).trim():''}})}
+function dfCode(){const f=fieldsDef();return`
+# DataFrame Pandas
+def visible(el):
+    return not any("display:none" in (p.get("style") or "").replace(" ", "") for p in [el, *el.parents] if hasattr(p, "get"))
+
+def valeur(item, selecteur, attribut=None):
+    el = item.select_one(selecteur)
+    if el is None:
+        return None
+    return el.get(attribut) if attribut else el.get_text(strip=True)
+
+lignes = []
+for item in soup.select(${py($('#rowSel').value)}):
+    if not visible(item):
+        continue  # on ignore les pièges invisibles
+    lignes.append({
+${f.map(x=>`        ${py(x.name)}: valeur(item, ${py(x.sel)}${x.attr?', '+py(x.attr):''}),`).join('\n')}
+    })
+
+df = pd.DataFrame(lignes)
+print(df.head())
+print(df.describe(include="all"))
+df.to_csv("donnees.csv", index=False, encoding="utf-8-sig")
+`}
+function gen(){$('#py').textContent=fetchCode()+opCode()+dfCode()}
+$('#run').onclick=run;
+$('#goLive').onclick=async()=>{let u=$('#url').value.trim();const m=$('#liveMsg');if(!u){$('#url').focus();return}if(!/^https?:\/\//i.test(u)){u='https://'+u;$('#url').value=u}
+ if(!window.GA){m.textContent='Robot indisponible hors du site Guardian.';return}
+ const opts={cookie:$('#ckIn').value.trim()};if($('#lgUrl').value.trim()&&$('#lgUser').value.trim())opts.login={url:$('#lgUrl').value.trim(),username:$('#lgUser').value.trim(),password:$('#lgPass').value,userField:$('#lgUf').value.trim(),passField:$('#lgPf').value.trim()};
+ $('#goLive').disabled=true;m.textContent='Téléchargement de la page…';
+ try{const r=await GA.scrape(u,opts);$('#lgPass').value='';
+  if(r.cookie)$('#ckIn').value=r.cookie;
+  if(!r.ok){m.textContent='✗ '+(r.message||('Code '+r.status));return}
+  $('#src').value=r.html;run();buildDf();gen();
+  m.textContent=`✓ Page chargée (${Math.round(r.bytes/1024)} Ko, code ${r.status}${r.login?', connecté au site':''}) — l'opération et le DataFrame ci-dessous utilisent maintenant cette page.`}
+ catch(e){m.textContent='✗ Robot injoignable : '+e.message}finally{$('#goLive').disabled=false}};['op','url','dyn','pages','tag','cls','idv','lim','css','rowSel','fields'].forEach(i=>$('#'+i).addEventListener('input',gen));
+$('#op').addEventListener('change',run);
+
+/* DataFrame + analyse */
+let DF=[];
+const toNum=v=>{if(v==null||v==='')return NaN;const s=String(v).replace(/[\s\u202f\u00a0]/g,'').replace(/[^\d,.-]/g,'').replace(',','.');return s?Number(s):NaN};
+function buildDf(){const doc=parse(),f=fieldsDef();let items=[];try{items=[...doc.querySelectorAll($('#rowSel').value)]}catch(e){$('#dfInfo').textContent='Sélecteur invalide';return}
+ let skipped=0;if($('#skipHidden').checked)items=items.filter(i=>hidden(i)?(skipped++,false):true);
+ DF=items.map(it=>{const r={};f.forEach(x=>{let el=null;try{el=it.querySelector(x.sel)}catch(e){}r[x.name]=el?(x.attr?el.getAttribute(x.attr)||'':txt(el)):''});return r});
+ const cols=f.map(x=>x.name);
+ $('#df').innerHTML=DF.length?`<table class="stack"><thead><tr><th>#</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody data-nt>${DF.map((r,i)=>`<tr><td>${i}</td>${cols.map(c=>`<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="mut">Aucune ligne.</p>';
+ $('#dfInfo').textContent=`${DF.length} lignes × ${cols.length} colonnes${skipped?` — ${skipped} élément(s) caché(s) ignoré(s)`:''}`;
+ $('#stats').innerHTML=cols.map(c=>{const v=DF.map(r=>r[c]),nums=v.map(toNum).filter(Number.isFinite);
+  if(nums.length&&nums.length>=v.length*.6){const s=[...nums].sort((a,b)=>a-b),m=nums.reduce((a,b)=>a+b,0)/nums.length,med=s.length%2?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2;
+   return`<div class="card"><b>${esc(c)}</b> <span class="tag" style="--c:var(--acc)">numérique</span><table><tr><td>min</td><td>${s[0].toLocaleString('fr-FR')}</td></tr><tr><td>max</td><td>${s.at(-1).toLocaleString('fr-FR')}</td></tr><tr><td>moyenne</td><td>${Math.round(m).toLocaleString('fr-FR')}</td></tr><tr><td>médiane</td><td>${med.toLocaleString('fr-FR')}</td></tr></table></div>`}
+  const cnt={};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]||['—',0];
+  return`<div class="card"><b>${esc(c)}</b> <span class="tag">texte</span><table><tr><td>valeurs uniques</td><td>${Object.keys(cnt).length}</td></tr><tr><td>plus fréquente</td><td>${esc(top[0])} (${top[1]})</td></tr><tr><td>vides</td><td>${v.filter(x=>!x).length}</td></tr></table></div>`}).join('');
+ $('#col').innerHTML=cols.map(c=>`<option>${esc(c)}</option>`).join('');const pr=cols.find(c=>/prix/i.test(c));if(pr)$('#col').value=pr;chart();gen()}
+function chart(){const c=$('#col').value;if(!c||!DF.length){$('#chart').innerHTML='';return}const first=Object.keys(DF[0])[0];
+ const nums=DF.map(r=>toNum(r[c]));let rows;
+ if(nums.filter(Number.isFinite).length>=DF.length*.6)rows=DF.map((r,i)=>[r[first]||'#'+i,nums[i]||0]).sort((a,b)=>b[1]-a[1]);
+ else{const cnt={};DF.forEach(r=>cnt[r[c]||'(vide)']=(cnt[r[c]||'(vide)']||0)+1);rows=Object.entries(cnt).sort((a,b)=>b[1]-a[1])}
+ const mx=Math.max(...rows.map(r=>r[1]),1);
+ $('#chart').innerHTML=rows.map(([k,v],i)=>`<div style="display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr) auto;gap:10px;align-items:center;margin:5px 0"><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><div class="bar" style="height:16px"><i style="width:${v/mx*100}%;--c:${i?'var(--acc)':'var(--red)'}"></i></div><b class="small">${v.toLocaleString('fr-FR')}</b></div>`).join('')}
+$('#buildDf').onclick=buildDf;$('#col').onchange=chart;
+$('#copyCsv').onclick=()=>{if(!DF.length)buildDf();const cols=Object.keys(DF[0]||{});const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const csv=[cols.map(q).join(';'),...DF.map(r=>cols.map(c=>q(r[c])).join(';'))].join('\n');navigator.clipboard?.writeText(csv).then(()=>$('#dfInfo').textContent='CSV copié — collez-le dans Excel.',()=>$('#dfInfo').textContent='Copie refusée par le navigateur')};
+
+/* ---------- PIPELINE ---------- */
+const STEPS=[
+ ['1. Téléchargement des données','Une requête GET au serveur renvoie le HTML de la page, comme un navigateur — sans l\'afficher. Vérifiez d\'abord robots.txt et les conditions d\'utilisation du site.',u=>`import requests\nr = requests.get(${py(u)}, headers={"User-Agent": "GuardianAngelIA/1.0"}, timeout=20)\nprint(r.status_code)   # 200 = OK\nhtml = r.text`,'prettify'],
+ ['2. Exploration de la structure avec Chrome DevTools','Clic droit sur l\'élément → Inspecter (F12). Repérez la balise qui se répète pour chaque fiche, ses classes et son ID. Ici : <article class="produit"> dans <section id="catalogue">.',()=>`# Dans la console DevTools, testez un sélecteur avant de coder :\ndocument.querySelectorAll("#catalogue .produit").length`,'arbre'],
+ ['3. Créer l\'instance BeautifulSoup','On transforme le texte HTML en arbre navigable.',()=>`from bs4 import BeautifulSoup\nsoup = BeautifulSoup(html, "html.parser")\nprint(soup.title.string)`,'prettify'],
+ ['4. Extraire des informations de la page','Commencez par un seul élément pour valider vos sélecteurs.',()=>`premier = soup.find("article", class_="produit")\nprint(premier.h3.get_text(strip=True))\nprint(premier.find(class_="prix").get_text(strip=True))`,'find'],
+ ['5. Extraire toutes les informations de la page','Bouclez sur toutes les fiches avec find_all ou select.',()=>`for fiche in soup.select("#catalogue .produit"):\n    titre = fiche.h3.get_text(strip=True)\n    prix = fiche.select_one(".prix").get_text(strip=True)\n    print(titre, prix)`,'css'],
+ ['6. Combiner les données dans un DataFrame Pandas','Chaque fiche devient une ligne, chaque champ une colonne.',()=>`import pandas as pd\nlignes = [{"titre": f.h3.get_text(strip=True),\n           "prix": f.select_one(".prix").get_text(strip=True)} for f in soup.select("#catalogue .produit")]\ndf = pd.DataFrame(lignes)`,'df'],
+ ['7. Analyse des données','Nettoyez les types puis résumez.',()=>`df["prix"] = df["prix"].str.replace(r"\\D", "", regex=True).astype(int)\nprint(df["prix"].describe())\nprint(df.sort_values("prix", ascending=False).head())`,'df']];
+const LESSONS=[
+ ['1. Introduction aux classes et aux identifiants','Une classe (class="produit") regroupe plusieurs éléments de même nature ; un identifiant (id="catalogue") est unique dans la page.',()=>`<article class="produit en-stock"> … </article>\n<section id="catalogue"> … </section>`,'arbre'],
+ ['2. Mise en place de BeautifulSoup','pip install requests beautifulsoup4 pandas',()=>`from bs4 import BeautifulSoup\nsoup = BeautifulSoup(html, "html.parser")`,'prettify'],
+ ['3. Recherche par classe','Le paramètre s\'appelle class_ (avec un tiret bas).',()=>`soup.find_all(class_="produit")\nsoup.find_all("article", class_="en-stock")`,'classe'],
+ ['4. Rechercher par ID','find suffit, l\'ID étant unique.',()=>`catalogue = soup.find(id="catalogue")`,'id'],
+ ['5. Utilisation des sélecteurs CSS','select renvoie une liste, select_one le premier élément.',()=>`soup.select("#catalogue .produit.en-stock h3")\nsoup.select_one("a.fiche")["href"]`,'css']];
+function renderSteps(){const u=$('#url').value.trim();const f=(arr)=>arr.map(([t,d,c,op],i)=>`<div class="step"><h3>${esc(t)}</h3><p class="mut">${esc(d)}</p><pre>${esc(c(u))}</pre><button class="sm ghost" data-try="${op}">Essayer dans le labo</button></div>`).join('');$('#steps').innerHTML=f(STEPS);$('#lessons').innerHTML=f(LESSONS)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(!b)return;const op=b.dataset.try;location.hash='labo';if(op==='df'){buildDf();$('#df').scrollIntoView({behavior:'smooth'})}else{$('#op').value=op;if(op==='classe')$('#cls').value='produit';if(op==='id')$('#idv').value='catalogue';if(op==='find'){$('#tag').value='article';$('#cls').value='produit';$('#idv').value=''}run()}});
+
+/* ---------- DEFENSE ---------- */
+function sampleLogs(){const L=[],M=['Dec'];const pad=n=>String(n).padStart(2,'0');let t=Date.UTC(2026,11,17,7,0,0);
+ const line=(ip,s,path,st,ua)=>{const d=new Date(t+s*1000);L.push(`${ip} - - [${pad(d.getUTCDate())}/Dec/2026:${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} +0000] "GET ${path} HTTP/1.1" ${st} ${1000+((s*37)%9000)} "-" "${ua}"`)};
+ const FF='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',AN='Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36';
+ [['192.0.2.14',FF,0],['192.0.2.88',AN,40],['10.0.0.23',FF,90]].forEach(([ip,ua,o])=>{['/','/static/style.css','/static/app.js','/img/logo.png','/catalogue','/static/style.css','/livre/3','/img/l3.jpg','/livre/5','/img/l5.jpg','/panier'].forEach((p,i)=>line(ip,o+i*23,p,200,ua))});
+ for(let i=0;i<140;i++)line('203.0.113.9',300+i*0.8,i%10===0?'/piege-ne-pas-suivre':`/catalogue?page=${i+1}`,i%25===24?429:200,'python-requests/2.32.3');
+ for(let i=0;i<60;i++)line('198.51.100.77',420+i*2,i===5?'/admin':i===8?'/api/interne/clients':`/livre/${i+1}`,i===5?403:200,'Scrapy/2.11 (+https://scrapy.org)');
+ for(let i=0;i<45;i++)line('203.0.113.200',500+i*1.3,`/livre/${(i%8)+1}`,200,'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/131.0 Safari/537.36');
+ for(let i=0;i<12;i++)line('198.51.100.20',200+i*30,`/livre/${i+1}`,200,'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)');
+ return L.sort((a,b)=>a.match(/:(\d\d:\d\d:\d\d)/)[1].localeCompare(b.match(/:(\d\d:\d\d:\d\d)/)[1])).join('\n')}
+$('#logs').value=sampleLogs();
+const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+const RE=/^(\S+) \S+ \S+ \[(\d+)\/(\w+)\/(\d+):(\d+):(\d+):(\d+)[^\]]*\] "(\S+) (\S+)[^"]*" (\d{3}) \S+(?: "[^"]*" "([^"]*)")?/;
+const SIG=/python-requests|scrapy|curl|wget|httpclient|go-http|java\/|okhttp|headless|phantom|selenium|puppeteer|playwright|aiohttp|urllib|libwww|httrack|node-fetch|axios/i;
+function where(ip){if(/^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip))return['Réseau interne','Poste de votre réseau local : vérifiez la machine concernée'];if(/^(192\.0\.2\.|198\.51\.100\.|203\.0\.113\.)/.test(ip))return['Adresse d\'exemple','Plage de documentation (journal de démonstration)'];return['Internet public','Hébergeur ou opérateur à identifier via WHOIS']}
+let LAST=[];
+function analyze(){const honey=$('#honey').value.trim(),dis=$('#dis').value.split(',').map(s=>s.trim()).filter(Boolean),thr=+$('#thr').value||30;const by={};let lines=0;
+ $('#logs').value.split('\n').forEach(l=>{const m=l.match(RE);if(!m)return;lines++;const[,ip,d,mo,y,h,mi,s,meth,path,st,ua='']=m;const t=Date.UTC(+y,MON[mo]??0,+d,+h,+mi,+s);const o=by[ip]||(by[ip]={ip,n:0,t0:t,t1:t,paths:new Set,assets:0,e4:0,ua:new Set,honey:0,dis:0});o.n++;o.t0=Math.min(o.t0,t);o.t1=Math.max(o.t1,t);o.paths.add(path);if(/\.(css|js|png|jpe?g|gif|svg|webp|ico|woff2?)(\?|$)/i.test(path))o.assets++;if(+st>=400&&+st<500)o.e4++;o.ua.add(ua);if(honey&&path.startsWith(honey))o.honey++;if(dis.some(p=>path.startsWith(p)))o.dis++});
+ LAST=Object.values(by).map(o=>{const mins=Math.max((o.t1-o.t0)/6e4,1),rate=o.n/mins,ua=[...o.ua].join(' | ');let sc=0;const sg=[];
+  if(SIG.test(ua)){sc+=35;sg.push('outil de scraping')}else if(/bot|spider|crawl/i.test(ua)){sc+=15;sg.push('robot déclaré (à vérifier)')}
+  if(!ua||ua==='-'){sc+=30;sg.push('sans User-Agent')}
+  if(o.n>=10&&rate>thr*3){sc+=35;sg.push(`débit ${Math.round(rate)}/min`)}else if(o.n>=10&&rate>thr){sc+=25;sg.push(`débit ${Math.round(rate)}/min`)}
+  if(o.honey){sc+=40;sg.push('piège touché')}if(o.dis){sc+=20;sg.push('zone interdite')}
+  if(o.n>=20&&o.assets/o.n<.05){sc+=15;sg.push('aucune image ni CSS')}
+  if(o.n>=30&&o.paths.size/o.n>.8){sc+=10;sg.push('parcours systématique')}
+  if(o.e4/o.n>.3){sc+=10;sg.push('erreurs 4xx')}
+  sc=Math.min(sc,100);return{ip:o.ip,n:o.n,rate:Math.round(rate*10)/10,ua,sg,score:sc,verdict:sc>=60?'Scraper probable':sc>=30?'Suspect':'Humain',w:where(o.ip)}}).sort((a,b)=>b.score-a.score);
+ const bad=LAST.filter(x=>x.score>=60),sus=LAST.filter(x=>x.score>=30&&x.score<60);
+ $('#defKpis').innerHTML=[[lines,'lignes lues','var(--ink)'],[LAST.length,'adresses IP','var(--acc)'],[bad.length,'scrapers probables','var(--red)'],[sus.length,'suspects','var(--amber)']].map(([v,l,c])=>`<div class="card kpi" style="border-top:6px solid ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+ const vc=v=>v==='Scraper probable'?'var(--red)':v==='Suspect'?'var(--amber)':'var(--green)';
+ $('#defTable').innerHTML=LAST.length?`<table class="stack"><thead><tr><th>IP</th><th>Où ?</th><th>Requêtes</th><th>Agent</th><th>Signaux</th><th>Score</th><th>Actions</th></tr></thead><tbody>${LAST.map((x,i)=>`<tr><td class="mono">${esc(x.ip)}</td><td><b>${esc(x.w[0])}</b><br><span class="small mut">${esc(x.w[1])}</span><br><a class="small" href="https://ipinfo.io/${encodeURIComponent(x.ip)}" target="_blank" rel="noopener">Localiser</a> · <a class="small" href="https://www.abuseipdb.com/check/${encodeURIComponent(x.ip)}" target="_blank" rel="noopener">Réputation</a></td><td>${x.n}<br><span class="small mut">${x.rate}/min</span></td><td class="small mono" style="max-width:220px">${esc(x.ua.slice(0,90))}</td><td class="small">${esc(x.sg.join(', ')||'—')}</td><td style="min-width:110px"><span class="tag" style="--c:${vc(x.verdict)}">${esc(x.verdict)}</span><div class="bar" style="margin-top:6px"><i style="width:${x.score}%;--c:${vc(x.verdict)}"></i></div><span class="small">${x.score}/100</span></td><td><button class="sm ghost" data-save="${i}">Enregistrer</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Aucune ligne reconnue. Vérifiez le format du journal.</p>';
+ const ips=bad.map(x=>x.ip),org=$('#org').value.trim()||'votre société';
+ $('#rules').textContent=`# ── Nginx ──
+${ips.map(ip=>`deny ${ip};`).join('\n')||'# aucune IP à bloquer'}
+limit_req_zone $binary_remote_addr zone=guardian:10m rate=${thr}r/m;
+server {
+  location / { limit_req zone=guardian burst=20 nodelay; }
+  location ${honey||'/piege'} { access_log /var/log/nginx/pieges.log; return 403; }
+  if ($http_user_agent ~* "(python-requests|scrapy|curl|wget|headless|go-http)") { return 403; }
+}
+
+# ── Pare-feu Windows (PowerShell administrateur) ──
+${ips.map(ip=>`New-NetFirewallRule -DisplayName "Guardian-bloque-${ip}" -Direction Inbound -RemoteAddress ${ip} -Action Block`).join('\n')||'# aucune IP à bloquer'}
+
+# ── robots.txt ──
+User-agent: *
+${$('#dis').value.split(',').map(s=>'Disallow: '+s.trim()).join('\n')}
+Disallow: ${honey}
+
+# ── Lien piège à placer dans vos pages (invisible pour les humains) ──
+<a href="${honey}" rel="nofollow" tabindex="-1" aria-hidden="true" style="display:none">.</a>
+
+# ── fail2ban : jail.local ──
+[guardian-piege]
+enabled = true
+filter = guardian-piege
+logpath = /var/log/nginx/pieges.log
+maxretry = 1
+bantime = 86400`;
+ $('#avis').textContent=`<!-- Page 403 servie aux robots détectés -->
+<h1>Accès automatisé détecté</h1>
+<p>Votre programme (adresse ${ips[0]||'[IP]'}) a téléchargé ${bad[0]?.n||'[N]'} pages de ${org} à ${bad[0]?.rate||'[X]'} requêtes/minute,
+en ignorant robots.txt. Ces données sont protégées par Guardian Angel IA.</p>
+<p>Cessez la collecte. Pour un accès légitime aux données, écrivez à : contact@votre-societe.com</p>
+<p lang="en">Automated access detected. Stop scraping and contact us for authorised access.</p>
+
+---- Courriel au contact « abuse » de l'hébergeur (trouvé via Localiser / WHOIS) ----
+Objet : Collecte automatisée abusive depuis ${ips.join(', ')||'[IP]'}
+
+Bonjour,
+Le ${new Date().toLocaleDateString('fr-FR')}, ${ips.length||'[N]'} adresse(s) de votre réseau ont collecté massivement le site de ${org} :
+${bad.map(x=>`- ${x.ip} : ${x.n} requêtes, ${x.rate}/min, agent « ${x.ua.slice(0,60)} », signaux : ${x.sg.join(', ')}`).join('\n')||'- [détails]'}
+Journaux complets disponibles sur demande. Merci de faire cesser ces accès.
+Cordialement,
+Le centre de défense Guardian Angel IA`;
+ $('#defMsg').textContent=`Analyse terminée : ${bad.length} scraper(s) probable(s).`}
+$('#analyze').onclick=analyze;
+async function saveIncidents(list){const org=$('#org').value.trim()||S.acct?.org||'Sans nom';const ds=list.map(x=>({id:rid(),org,ip:x.ip,score:x.score,verdict:x.verdict,ua:x.ua.slice(0,200),n:x.n,rate:x.rate,signals:x.sg,at:Date.now(),by:S.me}));
+ if(S.local){S.incidents.push(...ds);return true}try{const ref=S.db.doc('incidents/'+S.me);const s=await ref.get();const items=(s.exists?s.data().items:[])||[];await ref.set({items:[...items,...ds].slice(-400)});return true}catch(e){$('#defMsg').textContent='Enregistrement refusé : votre compte doit être validé par l\'administrateur.';return false}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-save]');if(!b)return;b.disabled=true;if(await saveIncidents([LAST[+b.dataset.save]]))b.textContent='Enregistré ✓';else b.disabled=false});
+$('#saveAll').onclick=async()=>{if(!LAST.length)analyze();const l=LAST.filter(x=>x.score>=30);if(await saveIncidents(l))$('#defMsg').textContent=`${l.length} incident(s) envoyé(s) au centre Guardian.`;renderAll()};
+
+/* ---------- RAPPORTS ---------- */
+function periodStart(p){const d=new Date();if(p==='mois')return new Date(d.getFullYear(),d.getMonth(),1).getTime();if(p==='trimestre')return new Date(d.getFullYear(),Math.floor(d.getMonth()/3)*3,1).getTime();return new Date(d.getFullYear(),0,1).getTime()}
+const PER={mois:'mensuel',trimestre:'trimestriel',annee:'annuel'};
+function reportData(org,p){const t0=periodStart(p);const inc=S.incidents.filter(i=>(!org||i.org===org)&&i.at>=t0);const ips={},sig={};inc.forEach(i=>{ips[i.ip]=(ips[i.ip]||0)+i.n;(i.signals||[]).forEach(s=>{const k=s.replace(/\d+/g,'N');sig[k]=(sig[k]||0)+1})});
+ const months={};inc.forEach(i=>{const k=new Date(i.at).toLocaleDateString('fr-FR',{month:'short'});months[k]=(months[k]||0)+1});
+ return{org,p,inc,bad:inc.filter(i=>i.score>=60).length,ips:Object.entries(ips).sort((a,b)=>b[1]-a[1]),sig:Object.entries(sig).sort((a,b)=>b[1]-a[1]),months}}
+function reportText(org,p){const r=reportData(org,p);return`RAPPORT ${PER[p].toUpperCase()} — GUARDIAN ANGEL IA
+Client : ${org||'tous'} · Période depuis le ${fmtD(periodStart(p))} · Édité le ${fmtD(Date.now())}
+
+Incidents enregistrés : ${r.inc.length}
+Scrapers probables : ${r.bad}
+Adresses distinctes : ${r.ips.length}
+
+Adresses les plus actives :
+${r.ips.slice(0,5).map(([ip,n])=>`  ${ip} — ${n} requêtes`).join('\n')||'  aucune'}
+
+Signaux les plus fréquents :
+${r.sig.slice(0,5).map(([s,n])=>`  ${s} — ${n}`).join('\n')||'  aucun'}
+
+Recommandation : ${r.bad?'appliquer les règles de blocage générées et conserver le lien piège en place.':'aucune action urgente ; maintenir la surveillance.'}`}
+function renderReport(){const orgs=[...new Set(S.incidents.map(i=>i.org))].sort();const cur=$('#rpOrg').value;$('#rpOrg').innerHTML=`<option value="">Tous les clients</option>`+orgs.map(o=>`<option>${esc(o)}</option>`).join('');if(orgs.includes(cur))$('#rpOrg').value=cur;
+ const org=$('#rpOrg').value,p=$('#rpPer').value,r=reportData(org,p);const mx=Math.max(1,...r.ips.map(x=>x[1]));
+ $('#rpOut').innerHTML=isAdmin()?`<div class="grid">${[[r.inc.length,'incidents','var(--ink)'],[r.bad,'scrapers probables','var(--red)'],[r.ips.length,'adresses distinctes','var(--acc)']].map(([v,l,c])=>`<div class="card kpi" style="border-top:6px solid ${c}"><b>${v}</b><span>${l}</span></div>`).join('')}</div><h3 style="margin-top:16px">Adresses les plus actives</h3>${r.ips.slice(0,8).map(([ip,n])=>`<div style="display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:10px;align-items:center;margin:5px 0"><span class="mono small">${esc(ip)}</span><div class="bar" style="height:14px"><i style="width:${n/mx*100}%;--c:var(--red)"></i></div><b class="small">${n}</b></div>`).join('')||'<p class="mut">Aucun incident sur la période.</p>'}`:'<p class="mut">Vos rapports publiés par le centre Guardian apparaissent ci-dessous.</p>';
+ $('#rpText').textContent=reportText(org,p);$('#rpText').hidden=!isAdmin();
+ $('#rpAdmin').innerHTML=isAdmin()?`<select id="rpClient" style="width:auto">${Object.entries(S.accounts).filter(([,a])=>a.role==='client').map(([id,a])=>`<option value="${esc(id)}">${esc(a.org||nm(id))}</option>`).join('')||'<option value="">Aucun client</option>'}</select><button id="rpPub">Publier au client</button>`:'';
+ $('#myReports').innerHTML=S.myReports.length?`<h3>Mes rapports</h3>`+S.myReports.slice().reverse().map(x=>`<div class="card" style="margin:10px 0"><b>${esc(x.title)}</b> <span class="mut small">${fmtD(x.at)}</span><pre>${esc(x.text)}</pre></div>`).join(''):''}
+$('#rpOrg').onchange=renderReport;$('#rpPer').onchange=renderReport;
+document.addEventListener('click',async e=>{if(e.target.id!=='rpPub')return;const id=$('#rpClient').value;if(!id)return;const p=$('#rpPer').value;const item={title:`Rapport ${PER[p]} — ${$('#rpOrg').value||'tous'}`,text:reportText($('#rpOrg').value,p),at:Date.now()};
+ try{if(!S.local){const s=await S.db.doc('reports/'+id).get();const items=(s.exists?s.data().items:[])||[];await S.db.doc('reports/'+id).set({items:[...items,item].slice(-24)})}$('#rpMsg').textContent='Rapport publié ✓'}catch(err){$('#rpMsg').textContent='Publication refusée : droits administrateur requis.'}});
+
+/* ---------- EXERCICES ---------- */
+const EX=[['Trouve tous les titres de section h2.','h2','soup.find_all("h2")'],['Sélectionne toutes les fiches produit par leur classe.','.produit','soup.find_all(class_="produit")'],['Sélectionne le bloc dont l\'ID est catalogue.','#catalogue','soup.find(id="catalogue")'],['Récupère tous les prix.','.prix','soup.select(".prix")'],['Seulement les fiches en stock.','.produit.en-stock','soup.select(".produit.en-stock")'],['Les liens « fiche » du catalogue, piège compris.','#catalogue a.fiche','soup.select("#catalogue a.fiche")'],['Les paragraphes de la section À propos.','#apropos p','soup.select("#apropos p")'],['Les éléments qui portent l\'attribut data-note.','[data-note]','soup.select("[data-note]")']];
+const EXDOC=new DOMParser().parseFromString(SAMPLE,'text/html');
+function renderEx(){$('#exList').innerHTML=EX.map(([q,,bs],i)=>{const ok=S.progress['e'+i];return`<div class="card" style="margin:10px 0;border-inline-start:6px solid ${ok?'var(--green)':'var(--line)'}"><b>Exercice ${i+1}.</b> ${esc(q)}<div class="row" style="margin-top:8px"><input id="ex${i}" class="mono" placeholder="Sélecteur CSS" style="flex:1 1 220px"><button class="sm" data-ex="${i}">Vérifier</button></div><p class="small" id="exr${i}">${ok?'✓ Réussi. Équivalent BeautifulSoup : <code>'+esc(bs)+'</code>':''}</p></div>`}).join('');const n=EX.filter((_,i)=>S.progress['e'+i]).length;$('#exScore').textContent=n+'/'+EX.length;$('#exBar').style.width=n/EX.length*100+'%'}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ex]');if(!b)return;const i=+b.dataset.ex,v=$('#ex'+i).value.trim(),out=$('#exr'+i);let got;try{got=[...EXDOC.querySelectorAll(v)]}catch(err){out.textContent='Sélecteur invalide.';return}const want=[...EXDOC.querySelectorAll(EX[i][1])];
+ if(got.length===want.length&&want.every(w=>got.includes(w))){S.progress['e'+i]=Date.now();renderEx();if(!S.local)try{await S.db.doc(`data/users/${S.me}/progress`).set({...S.progress})}catch(err){}}else out.textContent=`Pas encore : ${got.length} élément(s) trouvé(s), ${want.length} attendu(s).`});
+
+/* ---------- MESSAGES ---------- */
+const nm=id=>id==='local'?'Vous':S.names[id]||(S.accounts[id]?.org)||'Utilisateur '+String(id).slice(0,5);
+async function names(ids){if(!S.user)return;const miss=ids.filter(i=>i&&i!=='local'&&!(i in S.names));if(!miss.length)return;try{const ps=await S.user.profiles(miss);miss.forEach(i=>S.names[i]=ps[i]?.name||'');renderAll()}catch(e){}}
+function renderMsgs(){const all=[...S.messages.map(m=>({...m,dest:'Tous'})),...S.inbox.map(m=>({...m,dest:'Vous'}))].sort((a,b)=>b.at-a.at);
+ $('#inbox').innerHTML=all.length?all.map(m=>`<div class="card" style="margin:10px 0;border-inline-start:6px solid ${m.kind==='police'?'var(--red)':'var(--acc)'}"><div class="row small mut"><b>${esc(nm(m.from))}</b> → ${esc(m.dest)} · ${fmtD(m.at)}</div><p data-nt style="margin:.4em 0 0;white-space:pre-wrap">${esc(m.text)}</p></div>`).join(''):'<p class="mut">Aucun message.</p>';
+ $('#compose').hidden=!isAdmin();$('#msgTo').innerHTML=`<option value="all">Tous les utilisateurs</option>`+Object.entries(S.accounts).map(([id,a])=>`<option value="${esc(id)}">${esc(nm(id))}${a.org?' — '+esc(a.org):''}</option>`).join('')}
+async function sendMsg(to,text){const m={text,at:Date.now(),from:S.me};if(S.local){S.messages.push(to==='all'?m:{...m,text:'[à '+nm(to)+'] '+text});renderAll();return}
+ if(to==='all')await S.db.doc('messages/'+rid()).set(m);else{const s=await S.db.doc('inbox/'+to).get();const items=(s.exists?s.data().items:[])||[];await S.db.doc('inbox/'+to).set({items:[...items,m].slice(-50)})}}
+$('#msgSend').onclick=async()=>{const t=$('#msgText').value.trim();if(!t)return;try{await sendMsg($('#msgTo').value,t);$('#msgText').value='';$('#msgInfo').textContent='Envoyé ✓'}catch(e){$('#msgInfo').textContent='Envoi refusé : droits administrateur requis.'}};
+
+/* ---------- ADMIN ---------- */
+async function setAcct(id,patch){const cur=S.accounts[id]||{};const a={role:'client',plan:'demo',until:null,org:'',freq:'mensuel',at:Date.now(),...cur,...patch};if(a.plan==='gratuit'||(a.plan==='payant'&&cur.plan!=='payant'&&!('until' in patch)))a.until=null;S.accounts[id]=a;if(!S.local)await S.db.doc('accounts/'+id).set(a);renderAll();return a}
+async function delAcct(id){delete S.accounts[id];if(!S.local)await S.db.doc('accounts/'+id).delete();renderAll()}
+async function approve(id,role,plan,days){const r=S.requests[id]||{};await setAcct(id,{role,plan,until:plan==='demo'?Date.now()+days*DAY:null,org:r.org||''});delete S.requests[id];if(!S.local)await S.db.doc('requests/'+id).delete();renderAll()}
+function renderAdmin(){if(!isAdmin())return;
+ const rq=Object.entries(S.requests);$('#reqList').innerHTML=rq.length?rq.map(([id,r])=>`<div style="border-bottom:1px solid var(--line);padding:8px 0"><b>${esc(nm(id))}</b> — ${esc(r.org)}<br><span class="small mut">${esc(r.note)} · ${fmtD(r.at)}</span><div class="row" style="margin-top:6px"><button class="sm" data-apr="${esc(id)}" data-plan="demo">Démo 15 j</button><button class="sm ghost" data-apr="${esc(id)}" data-plan="gratuit">Gratuit</button><button class="sm ghost" data-apr="${esc(id)}" data-plan="payant">Payant</button></div></div>`).join(''):'<span class="mut">Aucune demande.</span>';
+ const ac=Object.entries(S.accounts);
+ $('#acctTable').innerHTML=ac.length?`<table class="stack"><thead><tr><th>Personne</th><th>Société</th><th>Rôle</th><th>Offre</th><th>Fin d'accès</th><th>Rapports</th><th></th></tr></thead><tbody>${ac.map(([id,a])=>`<tr><td><b>${esc(nm(id))}</b></td><td>${esc(a.org||'—')}</td><td><select data-f="role" data-id="${esc(id)}" style="width:auto">${['client','special','admin'].map(r=>`<option value="${r}" ${a.role===r?'selected':''}>${{client:'Client',special:'Spécial',admin:'Admin'}[r]}</option>`).join('')}</select></td><td><select data-f="plan" data-id="${esc(id)}" style="width:auto">${['gratuit','demo','payant'].map(p=>`<option ${a.plan===p?'selected':''}>${p}</option>`).join('')}</select></td><td>${a.until?(a.until<Date.now()?'<span class="tag" style="--c:var(--red)">expirée</span>':fmtD(a.until)):'—'}</td><td>${esc(a.freq)}</td><td><button class="sm ghost" data-del="${esc(id)}">Retirer</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Aucun compte pour l\'instant.</p>';
+ const c=S.config;if(document.activeElement?.id!=='cName')$('#cName').value=c.name;$('#cAcc').value=c.accent||'#0a5cff';$('#cAi').checked=!!c.ai;$('#cMode').value=c.mode||'manuel';
+ $('#cMods').innerHTML=Object.entries({labo:'Labo',pipeline:'Canevas',defense:'Défense',rapports:'Rapports',exercices:'Exercices',messages:'Messages'}).map(([k,l])=>`<label style="margin:0"><input type="checkbox" data-mod="${k}" ${c.mods?.[k]!==false?'checked':''} style="width:auto;min-height:0"> ${l}</label>`).join('')}
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-apr]');if(a){try{await approve(a.dataset.apr,'client',a.dataset.plan,15)}catch(err){}return}const d=e.target.closest('[data-del]');if(d){try{await delAcct(d.dataset.del)}catch(err){}}});
+document.addEventListener('change',async e=>{const s=e.target.closest('[data-f]');if(!s)return;const p={[s.dataset.f]:s.value};if(s.value==='demo')p.until=Date.now()+15*DAY;try{await setAcct(s.dataset.id,p)}catch(err){}});
+let pick=null;
+$('#pplQ').addEventListener('focus',()=>searchPpl(''));$('#pplQ').addEventListener('input',e=>searchPpl(e.target.value));
+async function searchPpl(q){if(!S.user?.search){$('#pplRes').innerHTML='<p class="mut small">La personne doit d\'abord créer son compte sur l\'application.</p>';return}try{const hits=await S.user.search(q);$('#pplRes').innerHTML=hits.slice(0,6).map(h=>`<button class="sm ghost" style="margin:4px 4px 0 0" data-pick="${esc(h.id)}">${esc(h.name||h.email||'Sans nom')}</button>`).join('')||'<p class="mut small">Personne trouvée : elle doit d\'abord créer son compte.</p>'}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;pick=b.dataset.pick;S.names[pick]=b.textContent;$$('[data-pick]').forEach(x=>x.style.background='');b.style.background='var(--acc)';$('#nSave').disabled=false});
+$('#nSave').onclick=async()=>{if(!pick)return;const plan=$('#nPlan').value;try{await setAcct(pick,{role:$('#nRole').value,plan,until:plan==='demo'?Date.now()+(+$('#nDays').value||15)*DAY:null,org:$('#nOrg').value.trim(),freq:$('#nFreq').value});$('#nInfo').textContent='Compte créé ✓'}catch(err){$('#nInfo').textContent='Refusé : droits administrateur requis.'}};
+async function saveConfig(p){S.config={...S.config,...p,mods:{...S.config.mods,...(p.mods||{})}};applyConfig();if(!S.local)await S.db.doc('config/app').set(S.config);renderAll()}
+$('#cSave').onclick=async()=>{const mods={};$$('[data-mod]').forEach(c=>mods[c.dataset.mod]=c.checked);try{await saveConfig({name:$('#cName').value.trim()||'Guardian Angel IA',accent:$('#cAcc').value,mods,ai:$('#cAi').checked,mode:$('#cMode').value});$('#cInfo').textContent='Enregistré ✓'}catch(e){$('#cInfo').textContent='Refusé : droits administrateur requis.'}};
+function applyConfig(){$('#appName').textContent=S.config.name;document.title=S.config.name;if(S.config.accent)document.documentElement.style.setProperty('--acc',S.config.accent);else document.documentElement.style.removeProperty('--acc')}
+
+/* ---------- ACCUEIL ---------- */
+function renderHome(){const r=role();let k;
+ if(r==='admin')k=[[Object.keys(S.accounts).length,'comptes','var(--acc)'],[Object.keys(S.requests).length,'demandes d\'accès','var(--amber)'],[S.incidents.length,'incidents enregistrés','var(--red)'],[S.incidents.filter(i=>i.score>=60).length,'scrapers probables','var(--red)']];
+ else if(S.acct)k=[[{client:'Client',special:'Compte spécial'}[r]||r,'votre rôle','var(--acc)'],[plan(),'votre offre','var(--green)'],[S.acct.until?fmtD(S.acct.until):'—',S.acct.plan==='payant'?'fin d\'abonnement':'fin de démo','var(--amber)'],[S.messages.length+S.inbox.length,'messages','var(--acc)']];
+ else k=[];
+ $('#homeKpis').innerHTML=k.map(([v,l,c])=>`<div class="card kpi" style="border-top:6px solid ${c}"><b style="font-size:${String(v).length>6?'24px':'40px'}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+ $('#requestBox').hidden=r!=='aucun';if(S.requests[S.me])$('#rqMsg').textContent='Demande envoyée le '+fmtD(S.requests[S.me].at)+'. En attente de l\'administrateur.'}
+$('#rqSend').onclick=async()=>{const r={org:$('#rqOrg').value.trim(),note:$('#rqNote').value.trim(),at:Date.now()};if(!r.org){$('#rqMsg').textContent='Indiquez votre société.';return}try{await S.db.doc('requests/'+S.me).set(r);S.requests[S.me]=r;$('#rqMsg').textContent='Demande envoyée ✓'}catch(e){$('#rqMsg').textContent='Envoi impossible pour le moment, réessayez.'}};
+
+/* ---------- Abonnement CinetPay ---------- */
+const fcfa=n=>Number(n||0).toLocaleString('fr-FR')+' FCFA';
+function plansList(){return(S.plans?.items||[]).filter(p=>p&&p.id&&p.active!==false&&+p.price>=100)}
+function renderSub(){const box=$('#subBox');if(!box)return;const show=!S.local&&!isAdmin()&&role()!=='special';const items=plansList();box.hidden=!show;if(!show)return;
+ const a=S.acct,act=a&&a.plan==='payant'&&a.until>Date.now();
+ $('#subPlans').innerHTML=items.length?items.map(p=>`<div style="border:1px solid var(--line);border-radius:12px;padding:12px"><b>${esc(p.label||p.id)}</b><div style="font-size:22px;font-weight:700;margin:6px 0">${fcfa(p.price)}</div><div class="mut small">${+p.days} jours d'accès complet</div><button style="margin-top:10px;width:100%" data-pay="${esc(p.id)}">${act?'Prolonger':'Payer'} avec CinetPay</button></div>`).join(''):'<p class="mut">Les offres seront bientôt disponibles.</p>';
+ if(act&&!$('#subMsg').dataset.busy)$('#subMsg').textContent='Abonnement actif jusqu\'au '+fmtD(a.until)+'.'}
+async function payStart(id,btn){const m=$('#subMsg');m.dataset.busy=1;m.textContent='Ouverture de la page de paiement CinetPay…';btn.disabled=true;
+ try{const tok=await GA.token();const r=await fetch('/api/pay-init',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({plan:id,lang:TR.cur==='en'?'en':'fr'})});const j=await r.json().catch(()=>({}));
+  if(!j.ok||!j.url)throw Error(j.message||'Paiement impossible pour le moment.');location.href=j.url}
+ catch(e){m.textContent=e.message;btn.disabled=false;delete m.dataset.busy}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(b)payStart(b.dataset.pay,b)});
+async function payReturn(){const q=new URLSearchParams(location.search),tx=q.get('tx'),st=q.get('pay');if(!tx||!st)return;
+ history.replaceState(null,'',location.pathname+location.hash);const m=$('#subMsg');m.dataset.busy=1;location.hash='#accueil';
+ m.textContent='Vérification du paiement auprès de CinetPay…';
+ for(let i=0;i<8;i++){try{const tok=await GA.token();const r=await fetch('/api/pay-status?tx='+encodeURIComponent(tx),{headers:{Authorization:'Bearer '+tok}});const j=await r.json();
+   if(j.applied){m.textContent='Paiement confirmé ✓ Votre accès est ouvert jusqu\'au '+fmtD(j.until)+'.';try{const d=await S.db.doc('accounts/'+S.me).get();if(d.exists){S.acct=d.data();S.accounts[S.me]=S.acct}}catch(e){}renderAll();delete m.dataset.busy;return}
+   if(['FAILED','EXPIRED','INSUFFICIENT_BALANCE'].includes(j.status)){m.textContent=j.status==='INSUFFICIENT_BALANCE'?'Paiement refusé : solde insuffisant.':'Le paiement n\'a pas abouti. Vous pouvez réessayer.';delete m.dataset.busy;return}
+  }catch(e){}await new Promise(r=>setTimeout(r,4000))}
+ m.textContent='Paiement en attente de confirmation. Votre accès s\'ouvrira automatiquement dès que CinetPay l\'aura confirmé.';delete m.dataset.busy}
+/* Offres (admin) */
+let PL=null;
+function renderPlans(){if(!isAdmin()||!$('#plRows'))return;if(!PL)PL=JSON.parse(JSON.stringify(S.plans?.items||[{id:'mensuel',label:'Mensuel',price:5000,days:30,active:true},{id:'trimestriel',label:'Trimestriel',price:13500,days:90,active:true},{id:'annuel',label:'Annuel',price:48000,days:365,active:true}]));
+ if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#plRows'))return;
+ $('#plRows').innerHTML=PL.map((p,i)=>`<tr><td><input data-pl="${i}" data-k="label" value="${esc(p.label||'')}"></td><td><input data-pl="${i}" data-k="price" type="number" min="100" max="2500000" step="100" value="${+p.price||''}"></td><td><input data-pl="${i}" data-k="days" type="number" min="1" max="3660" value="${+p.days||''}"></td><td><input data-pl="${i}" data-k="active" type="checkbox" style="width:auto;min-height:0" ${p.active!==false?'checked':''}></td><td><button class="sm ghost" data-pldel="${i}">Retirer</button></td></tr>`).join('');
+ const pays=Object.values(S.payments||{}).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,50);
+ $('#payTable').innerHTML=pays.length?`<table class="stack"><thead><tr><th>Date</th><th>Personne</th><th>Offre</th><th>Montant</th><th>Statut</th></tr></thead><tbody>${pays.map(p=>`<tr><td>${fmtD(p.createdAt)}</td><td>${esc(p.email||nm(p.uid))}</td><td>${esc(p.label||p.planId)}</td><td>${fcfa(p.amount)}</td><td><span class="tag" style="--c:${p.applied?'var(--green)':['FAILED','EXPIRED','INSUFFICIENT_BALANCE'].includes(p.status)?'var(--red)':'var(--amber)'}">${p.applied?'payé ✓':{FAILED:'échoué',EXPIRED:'expiré',INSUFFICIENT_BALANCE:'solde insuffisant'}[p.status]||'en attente'}</span></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Aucun paiement pour l\'instant.</p>'}
+document.addEventListener('input',e=>{const t=e.target.closest('[data-pl]');if(!t||!PL)return;const p=PL[+t.dataset.pl];p[t.dataset.k]=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-pl]');if(t&&t.type==='checkbox'&&PL)PL[+t.dataset.pl].active=t.checked});
+document.addEventListener('click',e=>{const d=e.target.closest('[data-pldel]');if(d&&PL){PL.splice(+d.dataset.pldel,1);renderPlans()}});
+function plWire(){const add=$('#plAdd'),save=$('#plSave');if(!add||add.dataset.w)return;add.dataset.w=1;
+ add.onclick=()=>{PL=PL||[];PL.push({id:'',label:'Nouvelle offre',price:1000,days:30,active:true});renderPlans()};
+ save.onclick=async()=>{const info=$('#plInfo');const used=new Set();const items=[];
+  for(const p of PL){const label=String(p.label||'').trim(),price=Math.round(+p.price),days=Math.round(+p.days);
+   if(!label||!(price>=100&&price<=2500000)||!(days>=1&&days<=3660)){info.textContent='Vérifiez chaque offre : nom, prix entre 100 et 2 500 000 FCFA, durée en jours.';return}
+   let id=p.id||label.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'offre';while(used.has(id))id+='-2';used.add(id);items.push({id,label,price,days,active:p.active!==false})}
+  try{S.plans={items,at:Date.now()};await S.db.doc('config/plans').set(S.plans);PL=JSON.parse(JSON.stringify(items));info.textContent='Offres enregistrées ✓';renderAll()}catch(err){info.textContent='Enregistrement refusé : droits administrateur requis.'}}}
+function renderAll(){applyConfig();renderNav();renderHome();renderMsgs();renderAdmin();renderEx();renderSub();plWire();renderPlans();if(location.hash==='#rapports')renderReport();
+ const r=role();$('#who').textContent=S.local?'Mode local (données non partagées)':`${nm(S.me)} · ${{admin:'Administrateur',special:'Compte spécial',client:'Client',aucun:'Sans accès'}[r]}${r==='client'?' · '+plan():''}`;
+ $('#banner').textContent=plan()==='expiré'?(S.acct?.plan==='payant'?'Votre abonnement est arrivé à échéance : renouvelez-le depuis l\'accueil (S\'abonner).':'Votre démo a expiré : abonnez-vous depuis l\'accueil (S\'abonner).'):'';
+ names([...Object.keys(S.accounts),...Object.keys(S.requests),...S.messages.map(m=>m.from),...S.inbox.map(m=>m.from)])}
+
+/* ---------- CONSOLE ---------- */
+
+const WEB={html:'',url:'',cookie:'',doc:null,last:null};
+function needPage(){if(!WEB.doc)throw Error('Aucune page chargée : lancez d\'abord Invoke-WebRequest -Uri <adresse>.')}
+function loadWeb(r){WEB.html=r.html;WEB.url=r.finalUrl||r.url;WEB.doc=new DOMParser().parseFromString(r.html,'text/html');const d=WEB.doc;return `OK ${r.status} · ${Math.round(r.bytes/1024)} Ko · « ${txt(d.querySelector('title')||document.createElement('i'))} »\n${d.querySelectorAll('a[href]').length} liens · ${d.querySelectorAll('h1,h2,h3').length} titres · ${d.querySelectorAll('p').length} paragraphes · ${d.querySelectorAll('table').length} tableaux\nSuite : Select-Html -Selector "h2" · Get-Text · Get-Links · Ask-Page "…"`}
+function selectOut(css){needPage();if(!css)throw Error('Précisez -Selector <css>.');let els;try{els=[...WEB.doc.querySelectorAll(css)].filter(e=>!hidden(e))}catch(e){throw Error('Sélecteur invalide : '+e.message)}WEB.last=els.map(e=>({balise:e.tagName.toLowerCase(),texte:txt(e).slice(0,500),lien:e.getAttribute('href')||''}));return els.length?els.slice(0,50).map((e,i)=>`${String(i+1).padStart(3)}. ${txt(e).slice(0,140)}`).join('\n')+(els.length>50?`\n… ${els.length-50} autres (Export-Data pour tout récupérer)`:''):'Aucun élément pour « '+css+' ».'}
+function askCred(site){return new Promise(ok=>{const m=$('#cxModal');$('#cxSite').textContent=site;$('#cxUser').value='';$('#cxPass').value='';m.hidden=false;$('#cxUser').focus();const done=v=>{m.hidden=true;$('#cxPass').value='';$('#cxForm').onsubmit=null;ok(v)};$('#cxForm').onsubmit=e=>{e.preventDefault();done({u:$('#cxUser').value.trim(),p:$('#cxPass').value})};$('#cxCancel').onclick=()=>done(null)})}
+function scrapeCode(url,loginUrl,sel){return `# Collecte manuelle (sans IA) — pip install requests beautifulsoup4 pandas
+import getpass, time, requests
+from urllib.parse import urljoin
+from bs4 import BeautifulSoup
+import pandas as pd
+
+URL = ${JSON.stringify(url)}
+SELECTEUR = ${JSON.stringify(sel)}
+s = requests.Session()
+s.headers["User-Agent"] = "GuardianAngelIA/1.0 (+https://guardian-angel-ia.vercel.app)"
+`+(loginUrl?`
+# 1. Connexion au site (uniquement pour un contenu auquel vous avez accès)
+LOGIN_URL = ${JSON.stringify(loginUrl)}
+page = s.get(LOGIN_URL, timeout=20)
+form = BeautifulSoup(page.text, "html.parser").find("input", {"type": "password"}).find_parent("form")
+donnees = {i.get("name"): i.get("value", "") for i in form.find_all("input") if i.get("name")}
+champ_mdp = form.find("input", {"type": "password"})["name"]
+champ_id = next(i["name"] for i in form.find_all("input") if i.get("type", "text") in ("text", "email") and i.get("name"))
+donnees[champ_id] = input("Identifiant : ")
+donnees[champ_mdp] = getpass.getpass("Mot de passe : ")
+r = s.post(urljoin(LOGIN_URL, form.get("action") or LOGIN_URL), data=donnees, timeout=20)
+r.raise_for_status()
+time.sleep(1)
+`:`
+# Variante : page protégée avec le cookie de votre navigateur connecté
+# s.headers["Cookie"] = "nom=valeur; autre=valeur"
+`)+`
+# 2. Téléchargement et extraction
+page = s.get(URL, timeout=20)
+if page.status_code in (401, 403, 429):
+    raise SystemExit("Accès refusé : on s'arrête.")
+soup = BeautifulSoup(page.text, "html.parser")
+lignes = [{"texte": e.get_text(" ", strip=True), "lien": e.get("href", "")} for e in soup.select(SELECTEUR)]
+df = pd.DataFrame(lignes)
+print(df.head(20))
+df.to_csv("extraction.csv", index=False, encoding="utf-8-sig")`}
+const term=$('#term');let USERS=[],REQS=[],PENDING=[];
+const out=(t,c='')=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;term.append(d);term.scrollTop=term.scrollHeight;return d};
+const HELP=`Commandes disponibles :
+  Get-Status                         état de l'application
+  Get-Users                          liste numérotée des comptes
+  Get-Requests                       demandes d'accès en attente
+  Approve-Request <n> [-Role client|special|admin] [-Plan gratuit|demo|payant] [-Days 15]
+  Set-Access -User <n> -Plan <offre> [-Days 30]
+  Set-Role -User <n> -Role <rôle>
+  Set-Org -User <n> "Société"
+  Set-ReportFrequency -User <n> mensuel|trimestriel|annuel
+  Remove-User <n>
+  Send-Message -All "texte"   |   Send-Message -User <n> "texte"
+  Set-AppName "Nom"   ·   Set-Accent #0a5cff
+  Enable-Module <labo|pipeline|defense|rapports|exercices|messages>   ·   Disable-Module <…>
+  Enable-AI · Disable-AI · Set-Mode auto|manuel
+  Get-Incidents [-Org "Société"]
+  Get-Report [-Org "Société"] [-Period mois|trimestre|annee]
+  Invoke-AI "question"               demande à Claude ou Gemini (code, analyse, aide)
+  ── Collecte web ──
+  Invoke-WebRequest -Uri <url> [-Selector <css>]     télécharge et analyse une page (alias : iwr, scrape)
+  Connect-Site -LoginUrl <url> [-Uri <page>] [-UserField n] [-PassField n]   ouvre une session (identifiant demandé à part)
+  Set-SiteCookie "nom=valeur; …"     utilise le cookie de session de votre navigateur
+  Disconnect-Site                    oublie la session
+  Select-Html -Selector <css>        extrait des éléments de la page chargée
+  Get-Text [-Max 3000]  ·  Get-Links  ·  Get-Tables
+  Ask-Page "question"                Claude ou Gemini répond à partir de la page chargée
+  Export-Data -Format csv|json       télécharge la dernière extraction
+  Get-ScrapeCode [-Uri <url>] [-LoginUrl <url>] [-Selector <css>]   code Python pour le faire à la main
+  Clear-Host (cls)`;
+function args(line){const toks=(line.match(/"[^"]*"|'[^']*'|\S+/g)||[]).map(t=>t.replace(/^["']|["']$/g,''));const cmd=(toks.shift()||'').toLowerCase(),p={},pos=[];for(let i=0;i<toks.length;i++){const t=toks[i];if(/^-[a-z]/i.test(t)){const k=t.slice(1).toLowerCase();if(toks[i+1]!==undefined&&!/^-[a-z]/i.test(toks[i+1]))p[k]=toks[++i];else p[k]=true}else pos.push(t)}return{cmd,p,pos}}
+const uid=x=>{if(x==null)throw Error('Précisez -User <n> (voir Get-Users).');if(/^\d+$/.test(String(x))){const id=USERS[+x-1]?.[0];if(!id)throw Error('Numéro inconnu : lancez Get-Users.');return id}const f=Object.entries(S.accounts).find(([id,a])=>id===x||(a.org||'').toLowerCase()===String(x).toLowerCase()||nm(id).toLowerCase()===String(x).toLowerCase());if(!f)throw Error('Compte introuvable : '+x);return f[0]};
+const CMD={
+ 'help':()=>HELP,'get-help':()=>HELP,
+ 'get-status':()=>`Application : ${S.config.name}\nMode : ${S.local?'local':'en ligne'} · Comptes : ${Object.keys(S.accounts).length} · Demandes : ${Object.keys(S.requests).length} · Incidents : ${S.incidents.length}\nIA : ${S.config.ai?'activée':'désactivée'} · Mode : ${S.config.mode} · Assistant : ${S.sample?GA.aiName():'aucun (Mon compte)'}\nSession web : ${WEB.cookie?'ouverte':'aucune'} · Page chargée : ${WEB.url||'aucune'}\nModules masqués : ${Object.entries(S.config.mods).filter(([,v])=>v===false).map(([k])=>k).join(', ')||'aucun'}`,
+ 'get-users':()=>{USERS=Object.entries(S.accounts);return USERS.length?USERS.map(([id,a],i)=>`${String(i+1).padStart(2)}  ${nm(id).padEnd(22)} ${(a.org||'—').padEnd(20)} ${a.role.padEnd(8)} ${a.plan}${a.plan==='demo'?' → '+fmtD(a.until):''}`).join('\n'):'Aucun compte.'},
+ 'get-requests':()=>{REQS=Object.entries(S.requests);return REQS.length?REQS.map(([id,r],i)=>`${i+1}  ${nm(id)} — ${r.org} — ${r.note}`).join('\n'):'Aucune demande.'},
+ 'approve-request':async(p,pos)=>{if(!REQS.length)REQS=Object.entries(S.requests);const r=REQS[(+pos[0]||1)-1];if(!r)throw Error('Demande introuvable.');await approve(r[0],p.role||'client',p.plan||'demo',+p.days||15);return`Accès accordé à ${nm(r[0])}.`},
+ 'set-access':async p=>{const id=uid(p.user);const plan=p.plan||'demo';await setAcct(id,{plan,until:plan==='demo'?Date.now()+(+p.days||15)*DAY:null});return`${nm(id)} : offre ${plan}.`},
+ 'set-role':async p=>{const id=uid(p.user);if(!['client','special','admin'].includes(p.role))throw Error('Rôle : client, special ou admin.');await setAcct(id,{role:p.role});return`${nm(id)} : rôle ${p.role}.`},
+ 'set-org':async(p,pos)=>{const id=uid(p.user);await setAcct(id,{org:pos.join(' ')});return'Société mise à jour.'},
+ 'set-reportfrequency':async(p,pos)=>{const id=uid(p.user);await setAcct(id,{freq:pos[0]||'mensuel'});return'Fréquence mise à jour.'},
+ 'remove-user':async(p,pos)=>{const id=uid(pos[0]||p.user);await delAcct(id);return'Compte retiré.'},
+ 'send-message':async(p,pos)=>{const t=pos.join(' ')||p.text;if(!t)throw Error('Message vide.');if(p.all){await sendMsg('all',t);return'Message envoyé à tous.'}const id=uid(p.user);await sendMsg(id,t);return`Message envoyé à ${nm(id)}.`},
+ 'set-appname':async(p,pos)=>{await saveConfig({name:pos.join(' ')||'Guardian Angel IA'});return'Nom mis à jour.'},
+ 'set-accent':async(p,pos)=>{if(!/^#[0-9a-f]{6}$/i.test(pos[0]||''))throw Error('Couleur au format #RRGGBB.');await saveConfig({accent:pos[0]});return'Couleur mise à jour.'},
+ 'enable-module':async(p,pos)=>{await saveConfig({mods:{[pos[0]]:true}});return`Module ${pos[0]} visible.`},
+ 'disable-module':async(p,pos)=>{await saveConfig({mods:{[pos[0]]:false}});return`Module ${pos[0]} masqué pour les utilisateurs.`},
+ 'enable-ai':async()=>{await saveConfig({ai:true});return'IA activée.'+(S.sample?' Assistant : '+GA.aiName():' Cochez Claude ou Gemini dans « Mon compte ».')},
+ 'disable-ai':async()=>{await saveConfig({ai:false});return'IA désactivée : console en mode manuel (commandes seules).'},
+ 'set-mode':async(p,pos)=>{const m=pos[0]==='auto'?'auto':'manuel';await saveConfig({mode:m});return'Mode '+m+'.'},
+ 'get-incidents':p=>{const l=S.incidents.filter(i=>!p.org||i.org===p.org).slice(-20);return l.length?l.map(i=>`${fmtD(i.at)}  ${i.org.padEnd(18)} ${i.ip.padEnd(16)} ${String(i.score).padStart(3)}/100  ${i.verdict}`).join('\n'):'Aucun incident.'},
+ 'get-report':p=>reportText(p.org===true?'':p.org||'',['mois','trimestre','annee'].includes(p.period)?p.period:'mois'),
+ 'invoke-ai':async(p,pos)=>{if(!S.sample)throw Error('Aucun assistant IA : cochez Claude ou Gemini dans « Mon compte ».');if(!S.config.ai)throw Error('IA désactivée : Enable-AI.');const d=out(GA.aiName()+' réfléchit…','ai');const r=await S.sample(`Tu es l'assistant développeur de l'application Guardian Angel IA (web scraping responsable et défense contre le scraping). Réponds en ${TR.cur==='fr'?'français':TR.name}, de façon concise, avec du code Python ou PowerShell si utile. Ne propose jamais de contourner un CAPTCHA, un blocage d'IP ou des conditions d'utilisation.\n\nQuestion : ${pos.join(' ')}`,{onText:({text})=>d.textContent=text,modelTier:'default'});d.textContent=r.text;return null},
+
+ 'invoke-claude':(p,pos)=>CMD['invoke-ai'](p,pos),'ask-ai':(p,pos)=>CMD['invoke-ai'](p,pos),
+ 'invoke-webrequest':async(p,pos)=>{const u=p.uri||p.url||pos[0];if(!u||u===true)throw Error('Précisez -Uri <adresse>.');const full=/^https?:\/\//i.test(u)?u:'https://'+u;out('Téléchargement de '+full+(WEB.cookie?' (avec session)':'')+'…','ai');const r=await GA.scrape(full,{cookie:WEB.cookie});if(r.cookie)WEB.cookie=r.cookie;if(!r.ok)throw Error(r.message||('Code '+r.status));return loadWeb(r)+(p.selector?'\n'+selectOut(p.selector):'')},
+ 'iwr':(p,pos)=>CMD['invoke-webrequest'](p,pos),'scrape':(p,pos)=>CMD['invoke-webrequest'](p,pos),
+ 'connect-site':async(p)=>{const lu=p.loginurl||p.uri;if(!lu||lu===true)throw Error('Précisez -LoginUrl <adresse de la page de connexion>.');const cred=await askCred(lu);if(!cred)return'Connexion annulée.';out('Connexion à '+lu+'…','ai');const r=await GA.scrape(p.uri&&p.uri!==true?p.uri:lu,{login:{url:lu,username:cred.u,password:cred.p,userField:p.userfield||'',passField:p.passfield||''}});if(r.cookie)WEB.cookie=r.cookie;if(!r.ok)throw Error(r.message||('Code '+r.status));return'Session ouverte ✓ (cookie conservé pour cette console).\n'+loadWeb(r)},
+ 'set-sitecookie':(p,pos)=>{WEB.cookie=(pos.join(' ')||(p.value!==true&&p.value)||'').trim();if(!WEB.cookie)throw Error('Collez le cookie entre guillemets.');return'Cookie de session enregistré pour cette console ('+WEB.cookie.split(';').length+' valeur(s)).'},
+ 'disconnect-site':()=>{WEB.cookie='';return'Session oubliée.'},
+ 'select-html':(p,pos)=>selectOut(p.selector&&p.selector!==true?p.selector:pos.join(' ')),
+ 'get-text':p=>{needPage();return txt(WEB.doc.body).slice(0,+p.max||3000)},
+ 'get-links':()=>{needPage();const l=[...WEB.doc.querySelectorAll('a[href]')].filter(a=>!hidden(a)).map(a=>{try{return txt(a).slice(0,50)+' → '+new URL(a.getAttribute('href'),WEB.url).href}catch(e){return null}}).filter(Boolean);WEB.last=l.map(x=>({lien:x}));return l.slice(0,60).join('\n')+(l.length>60?`\n… ${l.length-60} autres`:'')},
+ 'get-tables':()=>{needPage();const t=[...WEB.doc.querySelectorAll('table')].map(t=>[...t.rows].map(r=>[...r.cells].map(txt)));if(!t.length)return'Aucun tableau.';WEB.last=t[0].slice(1).map(r=>Object.fromEntries(r.map((c,i)=>[t[0][0][i]||'col'+(i+1),c])));return t.map((x,i)=>`Tableau ${i+1} (${x.length} lignes)\n`+x.slice(0,12).map(r=>r.join(' | ')).join('\n')).join('\n\n')},
+ 'ask-page':async(p,pos)=>{needPage();if(!S.sample)throw Error('Aucun assistant IA : cochez Claude ou Gemini dans « Mon compte ».');const q=pos.join(' ')||p.question;if(!q||q===true)throw Error('Posez une question entre guillemets.');const d=out(GA.aiName()+' lit la page…','ai');const r=await S.sample(`Voici le texte d'une page web (${WEB.url}). Réponds en français à la question en t'appuyant uniquement sur cette page, en citant les passages utiles.\n\nQuestion : ${q}\n\nPAGE :\n${txt(WEB.doc.body).slice(0,24000)}`);d.textContent=r.text;return null},
+ 'export-data':p=>{if(!WEB.last||!WEB.last.length)throw Error('Rien à exporter : lancez Select-Html, Get-Links ou Get-Tables.');const f=(p.format||'csv').toLowerCase();const cols=Object.keys(WEB.last[0]);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const data=f==='json'?JSON.stringify(WEB.last,null,2):'\ufeff'+[cols.map(q).join(';'),...WEB.last.map(r=>cols.map(c=>q(r[c])).join(';'))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:f==='json'?'application/json':'text/csv'}));a.download='guardian-extraction.'+(f==='json'?'json':'csv');a.click();return WEB.last.length+' ligne(s) exportée(s).'},
+ 'get-scrapecode':p=>scrapeCode(p.uri&&p.uri!==true?p.uri:WEB.url||'https://exemple.com/cours',p.loginurl&&p.loginurl!==true?p.loginurl:'',p.selector&&p.selector!==true?p.selector:'h1, h2, p'),
+ 'clear-host':()=>{term.textContent='';return null},'cls':()=>{term.textContent='';return null}};
+async function exec(line,echo=true){if(echo)out('PS GA:\\> '+line,'p');const{cmd,p,pos}=args(line);if(!cmd)return;const f=CMD[cmd];
+ if(f){try{const r=await f(p,pos);if(r)out(r,'ok')}catch(e){out(e.message||'Échec : droits administrateur requis.','e')}return}
+ if(!S.config.ai||!S.sample){out(`« ${cmd} » n'est pas reconnu. Tapez help.${S.config.ai&&S.sample?'':' Pour écrire en langage naturel : Enable-AI et un assistant coché dans « Mon compte ».'}`,'e');return}
+ const d=out(GA.aiName()+' traduit votre demande…','ai');
+ try{const ctx=Object.entries(S.accounts).map(([id,a],i)=>`${i+1}. ${nm(id)} | ${a.org} | ${a.role} | ${a.plan}`).join('\n');USERS=Object.entries(S.accounts);
+  const r=await S.sample.json(`Traduis la demande de l'administrateur en commandes de la console Guardian Angel IA.\n${HELP}\nComptes (le numéro sert pour -User) :\n${ctx||'aucun'}\nDemandes en attente : ${Object.keys(S.requests).length}\nPage web chargée : ${WEB.url||'aucune'}\n\nDemande : ${line}\n\nRéponds en JSON : {"explication": "phrase courte en ${TR.cur==='fr'?'français':TR.name}", "commandes": ["..."]}. Liste vide si la demande sort du cadre de la console.`,{modelTier:'quick'});
+  const cmds=(r?.commandes||[]).filter(c=>typeof c==='string'&&CMD[args(c).cmd]&&!['invoke-claude','invoke-ai','ask-ai','connect-site'].includes(args(c).cmd));d.textContent=GA.aiName()+' : '+(r?.explication||'');
+  if(!cmds.length){out('Aucune commande à exécuter.','e');return}
+  if(S.config.mode==='auto'){for(const c of cmds)await exec(c)}else{out(cmds.join('\n'),'ai');const b=document.createElement('button');b.textContent='Exécuter ces commandes';b.onclick=async()=>{b.remove();for(const c of cmds)await exec(c)};term.append(b);term.scrollTop=term.scrollHeight}
+ }catch(e){d.textContent='Assistant indisponible : '+(e.message||e.code||'erreur')}}
+const HIST=[];let hi=0;
+$('#termForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#cmd').value.trim();if(!v)return;HIST.push(v);hi=HIST.length;$('#cmd').value='';exec(v)});
+$('#cmd').addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hi>0){$('#cmd').value=HIST[--hi];e.preventDefault()}if(e.key==='ArrowDown'){hi=Math.min(HIST.length,hi+1);$('#cmd').value=HIST[hi]||''}});
+out('Guardian Angel IA — console d\'administration. Tapez help. Collecte web : Invoke-WebRequest -Uri <adresse>.','ok');
+
+/* ---------- LANGUES ---------- */
+const LANGS=[['fr','Français'],['en','English'],['es','Español'],['pt','Português'],['ar','العربية'],['zh','中文'],['hi','हिन्दी'],['bn','বাংলা'],['ru','Русский'],['ja','日本語'],['de','Deutsch'],['ko','한국어'],['it','Italiano'],['tr','Türkçe'],['vi','Tiếng Việt'],['id','Bahasa Indonesia'],['ms','Bahasa Melayu'],['th','ไทย'],['fa','فارسی'],['ur','اردو'],['he','עברית'],['pl','Polski'],['uk','Українська'],['nl','Nederlands'],['ro','Română'],['el','Ελληνικά'],['cs','Čeština'],['sv','Svenska'],['hu','Magyar'],['fi','Suomi'],['da','Dansk'],['no','Norsk'],['sw','Kiswahili'],['ha','Hausa'],['yo','Yorùbá'],['ig','Igbo'],['am','አማርኛ'],['so','Soomaali'],['wo','Wolof'],['ln','Lingála'],['dyu','Dioula'],['bci','Baoulé'],['zu','isiZulu'],['af','Afrikaans'],['mg','Malagasy'],['tl','Filipino'],['ta','தமிழ்'],['te','తెలుగు'],['mr','मराठी'],['pa','ਪੰਜਾਬੀ'],['ne','नेपाली'],['si','සිංහල'],['my','မြန်မာ'],['km','ខ្មែរ'],['ka','ქართული'],['hy','Հայերեն'],['az','Azərbaycan'],['kk','Қазақ'],['uz','Oʻzbek'],['sr','Српски'],['hr','Hrvatski'],['bg','Български'],['sk','Slovenčina'],['lt','Lietuvių'],['ht','Kreyòl ayisyen']];
+const RTL=new Set(['ar','fa','ur','he']);
+const TR={cur:'fr',name:'Français',dict:{},orig:new WeakMap(),attr:new WeakMap(),queue:new Set(),timer:0,busy:false,fail:false};
+const SKIP='script,style,pre,code,textarea,.mono,[data-nt],#term';
+const NUM=/\d+(?:[.,:\/\u202f\u00a0 ]\d+)*/g;
+const keyOf=s=>s.trim().replace(NUM,'§');
+const hasL=s=>/\p{L}/u.test(s);
+function render(src,tr){const nums=src.match(NUM)||[];if((tr.match(/§/g)||[]).length!==nums.length)return null;let i=0;const core=tr.replace(/§/g,()=>nums[i++]);const lead=src.match(/^\s*/)[0],trail=src.match(/\s*$/)[0];return lead+core+trail}
+function tText(n){const o=TR.orig.get(n);const src=o&&n.nodeValue===o.out?o.src:n.nodeValue;if(!hasL(src)){TR.orig.delete(n);return}const p=n.parentElement;if(!p||p.closest(SKIP))return;
+ let out=src;if(TR.cur!=='fr'){const t=TR.dict[keyOf(src)];if(t!=null)out=render(src,t)??src;else TR.queue.add(keyOf(src))}
+ TR.orig.set(n,{src,out});if(n.nodeValue!==out)n.nodeValue=out}
+function tAttr(el){if(el.closest(SKIP))return;let m=TR.attr.get(el);if(!m)TR.attr.set(el,m={});for(const a of['placeholder','aria-label','title']){const v=el.getAttribute(a);if(v==null)continue;const rec=m[a];const src=rec&&v===rec.out?rec.src:v;if(!hasL(src))continue;let out=src;if(TR.cur!=='fr'){const t=TR.dict[keyOf(src)];if(t!=null)out=render(src,t)??src;else TR.queue.add(keyOf(src))}m[a]={src,out};if(v!==out)el.setAttribute(a,out)}}
+function tWalk(root){if(root.nodeType===3){tText(root);return}if(root.nodeType!==1||root.closest?.(SKIP))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())tText(n);[root,...root.querySelectorAll('[placeholder],[aria-label],[title]')].forEach(e=>e.hasAttribute&&(e.hasAttribute('placeholder')||e.hasAttribute('aria-label')||e.hasAttribute('title'))&&tAttr(e));schedule()}
+new MutationObserver(ms=>{if(TR.cur==='fr')return;for(const m of ms){if(m.type==='characterData')tText(m.target);else if(m.type==='attributes')tAttr(m.target);else m.addedNodes.forEach(tWalk)}schedule()}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
+function schedule(){if(TR.cur==='fr'||!TR.queue.size)return;clearTimeout(TR.timer);TR.timer=setTimeout(flush,350)}
+const store=()=>{try{localStorage.setItem('ga-tr-'+TR.cur,JSON.stringify(TR.dict))}catch(e){}};
+async function flush(){if(TR.busy||TR.cur==='fr'||!TR.queue.size)return;if(!S.sample){$('#trInfo').textContent=S.ready?'Traduction automatique indisponible ici':'…';return}
+ TR.busy=true;const lang=TR.cur;const batch=[...TR.queue].slice(0,90);$('#trInfo').textContent=`${TR.name} : traduction de ${TR.queue.size} textes…`;
+ try{const r=await S.sample.json(`Translate each French user-interface string of the web app "Guardian Angel IA" (web scraping and data protection) into ${TR.name} (code ${lang}). Rules: keep every § symbol exactly (it stands for a number), keep "Guardian Angel IA", PowerShell cmdlet names, CSS selectors, HTML tags, file names and code unchanged, keep short labels short, natural UI wording.\nReturn JSON {"t":[...]} with exactly ${batch.length} strings in the same order.\n\n${JSON.stringify(batch)}`,{modelTier:'quick'});
+  if(TR.cur!==lang){TR.busy=false;return}const t=r?.t||[];batch.forEach((k,i)=>{TR.queue.delete(k);if(typeof t[i]==='string')TR.dict[k]=t[i];else TR.dict[k]=k});store();
+  if(isAdmin()&&!S.local)try{await S.db.doc('i18n/'+lang).set({map:TR.dict,at:Date.now()})}catch(e){}
+  TR.busy=false;tWalk(document.body);$('#trInfo').textContent=TR.queue.size?`${TR.queue.size} textes restants…`:'';if(TR.queue.size)flush()}
+ catch(e){TR.busy=false;TR.fail=true;$('#trInfo').textContent=e?.code==='rate_limited'?'Limite atteinte, réessayez plus tard':'Traduction refusée ou indisponible'}}
+async function setLang(code,name){TR.cur=code;TR.name=name||LANGS.find(l=>l[0]===code)?.[1]||code;TR.queue.clear();TR.dict={};
+ document.documentElement.lang=code.replace(/^x-/,'')||'fr';document.documentElement.dir=RTL.has(code)?'rtl':'ltr';try{localStorage.setItem('ga-lang',JSON.stringify([code,TR.name]))}catch(e){}
+ if(code!=='fr'){try{TR.dict=JSON.parse(localStorage.getItem('ga-tr-'+code)||'{}')}catch(e){}
+  if(S.db)try{const s=await S.db.doc('i18n/'+code).get();if(s.exists)TR.dict={...s.data().map,...TR.dict}}catch(e){}}
+ if(TR.cur!==code)return;$('#trInfo').textContent='';tWalk(document.body);if(code==='fr')TR.queue.clear();else flush()}
+$('#lang').innerHTML=LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')+'<option value="other">+ Autre langue…</option>';
+$('#lang').onchange=()=>{const v=$('#lang').value;const o=v==='other';$('#langOther').hidden=!o;$('#langGo').hidden=!o;if(o){$('#langOther').focus();return}setLang(v)};
+const goOther=()=>{const n=$('#langOther').value.trim();if(!n)return;if(![...$('#lang').options].some(o=>o.value==='x-'+n)){const op=new Option(n,'x-'+n);$('#lang').add(op,$('#lang').options.length-1)}$('#lang').value='x-'+n;$('#langOther').hidden=$('#langGo').hidden=true;setLang('x-'+n,n)};
+$('#langGo').onclick=goOther;$('#langOther').addEventListener('keydown',e=>{if(e.key==='Enter')goOther()});
+function initLang(){let pref=null;try{pref=JSON.parse(localStorage.getItem('ga-lang')||'null')}catch(e){}
+ if(!pref){const nav=(navigator.language||'fr').toLowerCase().split('-')[0];const f=LANGS.find(l=>l[0]===nav);pref=f?[f[0],f[1]]:['fr','Français']}
+ if(pref[0].startsWith('x-')&&![...$('#lang').options].some(o=>o.value===pref[0]))$('#lang').add(new Option(pref[1],pref[0]),$('#lang').options.length-1);
+ $('#lang').value=pref[0];setLang(pref[0],pref[1])}
+
+/* ---------- DÉMARRAGE ---------- */
+renderSteps();$('#url').addEventListener('change',renderSteps);run();buildDf();analyze();renderAll();
+(async()=>{
+ const P=window.GA?await GA.ready:{local:true};
+ S.ready=true;if(P.local){renderAll();initLang();return}
+ const db=P.db,user=P.user;S.sample=GA.sampleOrNull();GA.onAIChange(()=>{S.sample=GA.sampleOrNull();renderAll()});
+ S.db=db;S.user=user;S.local=false;initLang();
+ try{S.me=await user.id();S.owner=!!(await user.isOwner());S.editor=S.owner}catch(e){}
+ renderAll();
+ const err=()=>{};
+ const coll=(path,cb)=>{try{db.collection(path).onSnapshot(s=>{cb(s.docs);renderAll()},err)}catch(e){}};
+ const doc=(path,cb)=>{try{db.doc(path).onSnapshot(s=>{cb(s.exists?s.data():null);renderAll()},err)}catch(e){}};
+ doc('config/app',d=>{if(d)S.config={...S.config,...d,mods:{...S.config.mods,...(d.mods||{})}}});
+ doc('config/plans',d=>{S.plans=d||null});
+ coll('messages',ds=>S.messages=ds.map(d=>({id:d.id,...d.data()})));
+ doc('inbox/'+S.me,d=>S.inbox=d?.items||[]);
+ doc('reports/'+S.me,d=>S.myReports=d?.items||[]);
+ doc(`data/users/${S.me}/progress`,d=>S.progress=d?{...d}:{});
+ if(isAdmin()){coll('accounts',ds=>{S.accounts={};ds.forEach(d=>S.accounts[d.id]=d.data())});coll('requests',ds=>{S.requests={};ds.forEach(d=>S.requests[d.id]=d.data())});coll('incidents',ds=>S.incidents=ds.flatMap(d=>d.data().items||[]));coll('payments',ds=>{S.payments={};ds.forEach(d=>S.payments[d.id]=d.data())})}
+ else{doc('accounts/'+S.me,d=>{S.acct=d;if(d)S.accounts[S.me]=d});doc('requests/'+S.me,d=>{if(d)S.requests[S.me]=d})}
+ payReturn();
+})();
+}
+</script>
+
+</body>
+</html>

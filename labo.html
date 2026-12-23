@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labo en ligne — Guardian Angel IA</title>
+<meta name="theme-color" content="#0e1116">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1116;--ink:#eef1f5;--mut:#9aa3b2;--card:#161b22;--line:#262c36;--red:#e6261f;--blue:#4d8bff;--amber:#ffb400;--green:#00a05a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.lines{height:10px;display:grid;grid-template-columns:1fr 1fr 1fr}.lines i:nth-child(1){background:var(--red)}.lines i:nth-child(2){background:var(--blue)}.lines i:nth-child(3){background:var(--green)}
+header{display:flex;align-items:center;gap:12px;padding:16px 0}header img{width:40px;height:40px;border-radius:9px}header a{margin-inline-start:auto;color:var(--ink)}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:.2em 0 .3em}h2{font-size:24px;margin:0 0 .5em}
+.mut{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:46px;padding:8px 12px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+button{font:inherit;font-weight:800;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.go{background:var(--green);border-color:var(--green);color:#fff;font-size:18px}
+button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;border-top:6px solid var(--c)}.kpi b{display:block;font-size:34px;line-height:1}.kpi span{color:var(--mut);font-size:14px}
+#log{font:13px/1.5 "JetBrains Mono",monospace;background:#0a0d12;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap}
+.ok{color:#4ade80}.ko{color:#ff6b6b}.wa{color:var(--amber)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 10px}.tabs button{min-height:40px;padding:0 16px;font-size:15px;background:transparent;color:var(--ink);border-color:var(--line)}.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scroll{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:start;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{position:sticky;top:0;background:var(--card);color:var(--mut)}
+td{max-width:380px;overflow-wrap:anywhere}
+pre{font:13px "JetBrains Mono",monospace;background:#0a0d12;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:560px;overflow:auto}
+.note{border-inline-start:4px solid var(--amber);background:var(--card);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="lines" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wrap">
+<header><img src="/icon-192.png" alt=""><b>Guardian Angel IA</b><a href="/">← Accueil</a></header>
+
+<h1>Labo en ligne : collecte automatique</h1>
+<p class="mut" style="max-width:70ch">Entrez une adresse, appuyez sur Démarrer : le robot Guardian télécharge la page, parcourt le site si vous le souhaitez, extrait les éléments HTML et les range dans des tableaux prêts à exporter.</p>
+
+<div class="card">
+ <label for="url">URL cible</label>
+ <input id="url" type="url" placeholder="https://exemple.com/catalogue" autocomplete="url">
+ <div class="grid">
+  <div><label for="mode">Mode</label><select id="mode"><option value="page">Une seule page</option><option value="site">Explorer le site (même domaine)</option></select></div>
+  <div><label for="max">Pages maximum</label><input id="max" type="number" min="1" max="25" value="10"></div>
+  <div><label for="delay">Délai entre pages (s)</label><input id="delay" type="number" min="1" max="30" value="2"></div>
+  <div><label for="sel">Éléments à extraire (CSS, facultatif)</label><input id="sel" placeholder="ex. h2, .prix, article h3"></div>
+ </div>
+ <div class="row" style="margin-top:16px"><button class="go" id="start">▶ Démarrer</button><button class="ghost" id="stop" disabled>■ Arrêter</button><span id="state" class="mut small"></span></div>
+ <div class="bar" style="margin-top:14px"><i id="prog"></i></div>
+</div>
+
+<div class="kpis">
+ <div class="kpi" style="--c:var(--blue)"><b id="kPages">0</b><span>pages collectées</span></div>
+ <div class="kpi" style="--c:var(--green)"><b id="kEls">0</b><span>éléments extraits</span></div>
+ <div class="kpi" style="--c:var(--amber)"><b id="kTables">0</b><span>tableaux trouvés</span></div>
+ <div class="kpi" style="--c:var(--red)"><b id="kStop">0</b><span>pages refusées</span></div>
+</div>
+
+<div id="log" aria-live="polite">Prêt.</div>
+
+<div class="tabs" role="tablist">
+ <button class="on" data-v="pages">Pages</button><button data-v="els">Éléments</button><button data-v="tables">Tableaux</button><button data-v="links">Liens</button><button data-v="json">JSON</button>
+</div>
+<div id="view"></div>
+<div class="row" style="margin-top:14px"><button class="ghost" id="csv">Télécharger CSV</button><button class="ghost" id="jsonDl">Télécharger JSON</button><button class="ghost" id="copy">Copier les données</button><span id="exp" class="mut small"></span></div>
+
+<p class="note small">Collecte responsable : le robot s'identifie (GuardianAngelIA), respecte robots.txt, attend entre deux pages, ignore les liens cachés et s'arrête face à un CAPTCHA ou à un refus d'accès. Vérifiez que les conditions d'utilisation du site autorisent la collecte et n'extrayez pas de données personnelles sans base légale.</p>
+</div>
+<div class="lines" aria-hidden="true" style="margin-top:30px"><i></i><i></i><i></i></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const txt=el=>(el?.textContent||'').replace(/\s+/g,' ').trim();
+const hidden=el=>{for(let n=el;n&&n.nodeType===1;n=n.parentElement){const st=(n.getAttribute('style')||'').replace(/\s/g,'').toLowerCase();if(n.hasAttribute('hidden')||/display:none|visibility:hidden/.test(st)||n.getAttribute('aria-hidden')==='true')return true}return false};
+const R={pages:[],els:[],tables:[],links:[]};let run=false,view='pages';
+const q=new URLSearchParams(location.search);if(q.get('url'))$('#url').value=q.get('url');if(q.get('sel'))$('#sel').value=q.get('sel');
+function log(m,c=''){const d=document.createElement('div');if(c)d.className=c;d.textContent=new Date().toLocaleTimeString('fr-FR')+'  '+m;const L=$('#log');if(L.textContent==='Prêt.')L.textContent='';L.append(d);L.scrollTop=L.scrollHeight}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function extract(html,url){
+ const doc=new DOMParser().parseFromString(html,'text/html');const base=new URL(url);
+ const meta=n=>doc.querySelector(`meta[name="${n}"],meta[property="${n}"]`)?.getAttribute('content')||'';
+ const links=[...doc.querySelectorAll('a[href]')].filter(a=>!hidden(a)&&!/nofollow/i.test(a.rel)).map(a=>{try{return{href:new URL(a.getAttribute('href'),base).href.split('#')[0],text:txt(a).slice(0,120)}}catch(e){return null}}).filter(l=>l&&/^https?:/.test(l.href));
+ const page={url,title:txt(doc.querySelector('title')),description:meta('description')||meta('og:description'),h1:[...doc.querySelectorAll('h1')].map(txt).filter(Boolean).join(' | '),h2:[...doc.querySelectorAll('h2')].map(txt).filter(Boolean).slice(0,15).join(' | '),paragraphes:doc.querySelectorAll('p').length,liens:links.length,images:doc.querySelectorAll('img').length,langue:doc.documentElement.getAttribute('lang')||''};
+ const sel=$('#sel').value.trim();let els=[];
+ if(sel){try{els=[...doc.querySelectorAll(sel)].filter(e=>!hidden(e)).slice(0,1000).map(e=>({page:url,balise:e.tagName.toLowerCase(),texte:txt(e).slice(0,500),lien:e.getAttribute('href')?new URL(e.getAttribute('href'),base).href:'',image:e.getAttribute('src')?new URL(e.getAttribute('src'),base).href:'',classe:e.getAttribute('class')||''}))}catch(e){log('Sélecteur CSS invalide : '+e.message,'ko')}}
+ const tables=[...doc.querySelectorAll('table')].filter(t=>!hidden(t)).slice(0,20).map((t,i)=>({page:url,n:i+1,rows:[...t.rows].slice(0,300).map(r=>[...r.cells].map(txt))})).filter(t=>t.rows.length>1);
+ return{page,els,tables,links};
+}
+async function start(){
+ let u=$('#url').value.trim();if(!u){$('#url').focus();return}if(!/^https?:\/\//i.test(u))u='https://'+u;
+ let start;try{start=new URL(u)}catch(e){log('Adresse invalide.','ko');return}
+ Object.keys(R).forEach(k=>R[k]=[]);render();
+ const max=Math.min(25,Math.max(1,+$('#max').value||1)),delay=Math.max(1,+$('#delay').value||2)*1000,site=$('#mode').value==='site';
+ const queue=[start.href.split('#')[0]],seen=new Set(queue);let done=0,refused=0;run=true;
+ $('#start').disabled=true;$('#stop').disabled=false;$('#state').textContent='Collecte en cours…';log('Démarrage : '+start.href+(site?' (exploration, '+max+' pages max)':''),'wa');
+ while(run&&queue.length&&done<(site?max:1)){
+  const cur=queue.shift();log('Téléchargement : '+cur);
+  let data;try{data=await (await fetch('/api/scrape?url='+encodeURIComponent(cur))).json()}catch(e){data={ok:false,message:'Robot injoignable : '+e.message}}
+  if(!data.ok){refused++;log((data.message||('Code '+data.status))+'  ['+cur+']','ko');$('#kStop').textContent=refused;if(data.blocked==='captcha'||data.blocked==='refus'){log('Arrêt de la collecte sur ce site pour respecter sa protection.','wa');break}}
+  else{
+   const x=extract(data.html,data.finalUrl||cur);x.page.statut=data.status;x.page.taille_ko=Math.round(data.bytes/1024);x.page.duree_ms=data.ms;
+   R.pages.push(x.page);R.els.push(...x.els);R.tables.push(...x.tables);R.links.push(...x.links.map(l=>({page:cur,...l})));
+   log(`OK ${data.status} · « ${x.page.title.slice(0,60)} » · ${x.els.length} éléments · ${x.tables.length} tableaux · ${x.links.length} liens`,'ok');
+   if(site)for(const l of x.links){try{const h=new URL(l.href);if(h.host===start.host&&!seen.has(l.href)&&!/\.(pdf|jpe?g|png|gif|webp|zip|mp4|mp3|docx?|xlsx?)$/i.test(h.pathname)){seen.add(l.href);queue.push(l.href)}}catch(e){}}
+  }
+  done++;$('#prog').style.width=Math.round(done/(site?max:1)*100)+'%';render();
+  if(run&&site&&queue.length&&done<max){log('Pause de '+delay/1000+' s pour ménager le serveur…');await sleep(delay)}
+ }
+ run=false;$('#prog').style.width='100%';$('#start').disabled=false;$('#stop').disabled=true;
+ $('#state').textContent=`Terminé : ${R.pages.length} page(s), ${R.els.length} élément(s).`;log('Collecte terminée.','wa');render();
+}
+$('#start').onclick=start;$('#stop').onclick=()=>{run=false;log('Arrêt demandé.','wa')};
+$('#url').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+function table(rows,cols){if(!rows.length)return'<p class="mut">Rien pour l\'instant.</p>';return`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,2000).map(r=>`<tr>${cols.map(c=>{const v=r[c];return`<td>${/^https?:\/\//.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(String(v).slice(0,90))}</a>`:esc(v)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+function render(){
+ $('#kPages').textContent=R.pages.length;$('#kEls').textContent=R.els.length;$('#kTables').textContent=R.tables.length;
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ let h='';
+ if(view==='pages')h=table(R.pages,['url','statut','title','description','h1','h2','paragraphes','liens','images','langue','taille_ko']);
+ if(view==='els')h=$('#sel').value.trim()?table(R.els,['page','balise','texte','lien','image','classe']):'<p class="mut">Indiquez un sélecteur CSS (par exemple <b>h2</b> ou <b>.prix</b>) avant de démarrer pour extraire des éléments précis.</p>';
+ if(view==='tables')h=R.tables.length?R.tables.map(t=>`<h2 class="small mut">Tableau ${t.n} — ${esc(t.page)}</h2><div class="scroll" style="margin-bottom:14px"><table>${t.rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`).join(''):'<p class="mut">Aucun tableau HTML trouvé.</p>';
+ if(view==='links')h=table(R.links,['page','text','href']);
+ if(view==='json'){const p=document.createElement('pre');p.textContent=JSON.stringify(R,null,2).slice(0,200000);$('#view').replaceChildren(p);return}
+ $('#view').innerHTML=h;
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+const csvOf=(rows)=>{if(!rows.length)return'';const cols=Object.keys(rows[0]);const qq=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return'\ufeff'+[cols.map(qq).join(';'),...rows.map(r=>cols.map(c=>qq(r[c])).join(';'))].join('\r\n')};
+function dl(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('#csv').onclick=()=>{const rows=view==='els'&&R.els.length?R.els:view==='links'?R.links:R.pages;if(!rows.length){$('#exp').textContent='Rien à exporter.';return}dl('guardian-'+(view==='els'?'elements':view==='links'?'liens':'pages')+'.csv',csvOf(rows),'text/csv');$('#exp').textContent='CSV téléchargé (ouvrable dans Excel).'};
+$('#jsonDl').onclick=()=>{dl('guardian-collecte.json',JSON.stringify(R,null,2),'application/json');$('#exp').textContent='JSON téléchargé.'};
+$('#copy').onclick=()=>navigator.clipboard.writeText(JSON.stringify(R,null,2)).then(()=>$('#exp').textContent='Données copiées.',()=>$('#exp').textContent='Copie refusée par le navigateur.');
+render();
+if(q.get('auto')==='1'&&$('#url').value)start();
+}
+</script>
+</body>
+</html>

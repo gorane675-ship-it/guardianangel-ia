@@ -1,0 +1,18 @@
+{
+  "name": "guardian-angel-ia",
+  "productName": "Guardian Angel IA",
+  "version": "2.0.0",
+  "description": "Collectez le web. Défendez vos données.",
+  "author": "Guardian Angel IA",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --publish never" },
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "build": {
+    "appId": "ci.guardianangel.desktop",
+    "productName": "Guardian Angel IA",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "build/icon.png"],
+    "win": { "target": "nsis", "icon": "build/icon.png", "artifactName": "GuardianAngelIA-Setup.exe" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "Guardian Angel IA" }
+  }
+}
