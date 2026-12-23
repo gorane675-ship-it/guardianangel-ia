@@ -40,7 +40,7 @@ async function cpToken(force) {
   if (!force && tokenCache && tokenCache.exp > Date.now()) return tokenCache.token;
   const r = await fetchJson(cpBase() + '/v1/oauth/login', {
     method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ api_key: env('CINETPAY_API_KEY'), api_password: env('CINETPAY_API_PASSWORD') })
+    body: JSON.stringify({ api_key: env('CINETPAY_API_KEY'), api_password: (process.env.CINETPAY_API_PASSWORD || env('CINETPAY_SECRET_KEY')) })
   });
   const tok = r.data && (r.data.access_token || (r.data.data && r.data.data.access_token));
   if (!tok) { const e = new Error('Connexion CinetPay refusée (clé ou mot de passe API).'); e.code = 'CP_AUTH'; e.detail = r.data; throw e; }
