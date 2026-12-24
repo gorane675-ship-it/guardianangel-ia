@@ -9,7 +9,7 @@ const SB_ANON = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6Ik
 const DAY = 86400000;
 
 function env(name) {
-  const v = process.env[name];
+  const v = (process.env[name] || '').replace(/\s+/g, '');
   if (!v) { const e = new Error('Configuration manquante sur le serveur : ' + name); e.code = 'CONFIG'; throw e; }
   return v;
 }
@@ -40,7 +40,7 @@ async function cpToken(force) {
   if (!force && tokenCache && tokenCache.exp > Date.now()) return tokenCache.token;
   const r = await fetchJson(cpBase() + '/v1/oauth/login', {
     method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ api_key: env('CINETPAY_API_KEY'), api_password: (process.env.CINETPAY_API_PASSWORD || env('CINETPAY_SECRET_KEY')) })
+    body: JSON.stringify({ api_key: env('CINETPAY_API_KEY'), api_password: (process.env.CINETPAY_API_PASSWORD ? env('CINETPAY_API_PASSWORD') : env('CINETPAY_SECRET_KEY')) })
   });
   const tok = r.data && (r.data.access_token || (r.data.data && r.data.data.access_token));
   if (!tok) { const e = new Error('Connexion CinetPay refusée (clé ou mot de passe API).'); e.code = 'CP_AUTH'; e.detail = r.data; throw e; }
@@ -67,7 +67,7 @@ async function cpStatus(merchantTx) {
 
 // ---------- Supabase (clé service, côté serveur seulement) ----------
 function sbHeaders(extra) {
-  const k = env('SUPABASE_SERVICE_ROLE_KEY');
+  const k = env('SUPABASE_SERVICE_ROLE_KEY');  // espaces et retours à la ligne collés par erreur retirés
   // Clé « service_role » (eyJ…) ou nouvelle clé secrète (sb_secret_…) : les deux sont acceptées
   const h = { apikey: k, 'Content-Type': 'application/json', ...extra };
   if (k.startsWith('eyJ')) h.Authorization = 'Bearer ' + k;
