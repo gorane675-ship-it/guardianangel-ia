@@ -289,6 +289,13 @@ lien = a.fiche@href</textarea></div>
  <h2 style="margin-top:24px">Administration</h2>
  <div class="grid">
   <div class="card"><h3>Demandes d'accès</h3><div id="reqList" class="mut">Aucune demande.</div></div>
+  <div class="card"><h3>Messages des utilisateurs</h3><div id="fbList" class="mut">Aucun message.</div></div>
+  <div class="card"><h3>Mises à jour et diffusion</h3>
+   <label for="ntText">Message ou texte de la mise à jour</label><input id="ntText" maxlength="400" placeholder="Ex. Nouvelle version : correction de la collecte">
+   <div class="row" style="margin-top:10px"><button id="ntInfo" class="ghost">Diffuser</button><button id="ntUpd">Mise à jour automatique</button><button id="ntClr" class="ghost">Retirer</button></div>
+   <p class="small mut">« Mise à jour automatique » : chaque appareil recharge la dernière version déployée, avec votre message. <span id="ntCur"></span></p>
+   <div class="row"><button id="ntDeploy" class="ghost">Redéployer le site</button><span id="ntInfo2" class="small mut"></span></div></div>
+  <div class="card"><h3>Erreurs remontées par les appareils</h3><div id="errList" class="small mut">Aucune erreur.</div></div>
   <div class="card">
    <h3>Ajouter un compte</h3>
    <label for="pplQ">Rechercher une personne invitée</label><input id="pplQ" placeholder="Nom ou e-mail">
@@ -816,7 +823,37 @@ function plWire(){const add=$('#plAdd'),save=$('#plSave');if(!add||add.dataset.w
   const mode=$$('input[name=pmode]').find(r=>r.checked)?.value||'cinetpay';const numbers=(PN||[]).map(n=>({op:String(n.op||'').trim().slice(0,40),num:String(n.num||'').trim().slice(0,30),name:String(n.name||'').trim().slice(0,60)})).filter(n=>n.num);
   if(mode==='direct'&&!numbers.length){info.textContent='Ajoutez au moins un numéro pour le paiement direct.';return}
   try{S.plans={items,mode,numbers,note:$('#pnNote').value.trim().slice(0,200),at:Date.now()};PN=JSON.parse(JSON.stringify(numbers));await S.db.doc('config/plans').set(S.plans);PL=JSON.parse(JSON.stringify(items));info.textContent='Offres enregistrées ✓';renderAll()}catch(err){info.textContent='Enregistrement refusé : droits administrateur requis.'}}}
-function renderAll(){applyConfig();renderNav();renderHome();renderMsgs();renderAdmin();renderEx();renderSub();plWire();renderPlans();if(location.hash==='#rapports')renderReport();
+
+/* ---------- Écrivez-nous, avis, mises à jour diffusées, erreurs ---------- */
+const FBT=[['Idée','💡'],['Problème','🛠️'],['Fausse alerte','🚨'],['Paiement','💳'],['Autre','✉️']];
+function renderFb(){if(!isAdmin()||!$('#fbList'))return;const f=S.feedback||[];
+ $('#fbList').innerHTML=f.length?f.slice(0,40).map(x=>`<div style="border-bottom:1px solid var(--line);padding:8px 0"><b>[${esc(x.type)}]</b> ${esc(x.name||nm(x.from))} <span class="small mut">${fmtD(x.at)}</span><br>${esc(x.text)}${x.reply?`<br><span class="small mut">Réponse : ${esc(x.reply)}</span>`:''}<div class="row" style="margin-top:6px"><input data-fbr="${esc(x.id)}" placeholder="Répondre…" style="flex:1;min-width:140px"><button class="sm" data-fbs="${esc(x.id)}">Répondre</button><button class="sm ghost" data-fbd="${esc(x.id)}">Supprimer</button></div></div>`).join(''):'Aucun message.';
+ const e=S.errs||[];$('#errList').innerHTML=e.length?e.map(x=>`${fmtD(x.at)} · ${esc(x.name||nm(x.from))} · ${esc(x.msg)} ${esc(x.src||'')}`).join('<br>'):'Aucune erreur signalée.';
+ $('#ntCur').textContent=S.notice&&S.notice.msg?'Message en cours : « '+S.notice.msg+' »':''}
+document.addEventListener('click',async ev=>{
+ const r=ev.target.closest('[data-fbs]'),d=ev.target.closest('[data-fbd]');
+ if(r){const id=r.dataset.fbs,f=(S.feedback||[]).find(x=>x.id===id),v=document.querySelector(`[data-fbr="${id}"]`).value.trim();if(!f||!v)return;try{await sendMsg(f.from,v);await S.db.doc('feedback/'+id).set({...f,id:undefined,reply:v,read:true})}catch(e){alert('Réponse refusée : '+e.message)}}
+ if(d){if(!confirm('Supprimer ce message ?'))return;try{await S.db.doc('feedback/'+d.dataset.fbd).delete()}catch(e){alert(e.message)}}});
+async function setNotice(msg,kind){if(S.local)return;await S.db.doc('config/notice').set(msg?{id:Date.now(),msg:String(msg).slice(0,400),kind:kind||'info'}:{id:Date.now(),msg:'',kind:'info'})}
+async function deploySite(){const r=await fetch('/api/admin-redeploy',{method:'POST',headers:{Authorization:'Bearer '+await GA.token()}}),j=await r.json().catch(()=>({}));if(!j.ok)throw Error(j.message||'Échec.');return j.message}
+function showNotice(n){if(!n||!n.msg||String(n.id)===localStorage.getItem('ga-notice'))return;
+ if(n.kind==='update'){const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px';m.innerHTML=`<div class="card" style="max-width:420px"><h3>Mise à jour</h3><p>${esc(n.msg)}</p><p class="small mut">L'application va se recharger pour installer la dernière version.</p><div class="row"><button id="upGo">Mettre à jour maintenant</button><button class="ghost" id="upLater">Plus tard</button></div></div>`;document.body.append(m);
+  $('#upLater').onclick=()=>m.remove();$('#upGo').onclick=async()=>{localStorage.setItem('ga-notice',String(n.id));try{(await navigator.serviceWorker?.getRegistrations?.()||[]).forEach(x=>x.unregister());(await caches?.keys?.()||[]).forEach(k=>caches.delete(k))}catch(e){}location.reload()}}
+ else{const b=document.createElement('div');b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:90;background:#1565c0;color:#fff;padding:10px;text-align:center;font-size:14px';b.innerHTML=`📢 ${esc(n.msg)} <button class="sm ghost" style="margin-inline-start:10px;color:#fff;border-color:#fff">OK</button>`;document.body.append(b);b.querySelector('button').onclick=()=>{localStorage.setItem('ga-notice',String(n.id));b.remove()}}}
+$('#ntInfo').onclick=async()=>{const t=$('#ntText').value.trim();if(!t)return;try{await setNotice(t,'info');$('#ntInfo2').textContent='Diffusé ✓'}catch(e){$('#ntInfo2').textContent=e.message}};
+$('#ntUpd').onclick=async()=>{const t=$('#ntText').value.trim()||'Une nouvelle version est disponible.';try{await setNotice(t,'update');$('#ntInfo2').textContent='Mise à jour demandée ✓'}catch(e){$('#ntInfo2').textContent=e.message}};
+$('#ntClr').onclick=async()=>{try{await setNotice(null);$('#ntInfo2').textContent='Retiré ✓'}catch(e){$('#ntInfo2').textContent=e.message}};
+$('#ntDeploy').onclick=async()=>{try{$('#ntInfo2').textContent=await deploySite()}catch(e){$('#ntInfo2').textContent=e.message}};
+(()=>{const b=document.createElement('button');b.id='fbFab';b.setAttribute('aria-label','Écrivez-nous');b.title='Écrivez-nous';b.textContent='✉';b.style.cssText='position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;width:40px;height:40px;border-radius:50%;padding:0;opacity:.85';document.body.append(b);
+ b.onclick=()=>{if(S.local||!S.db)return alert('Connectez-vous pour écrire à l\'administrateur.');let ty='Idée';const m=document.createElement('div');m.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px';
+  m.innerHTML=`<div class="card" style="max-width:440px;width:100%"><h3>Écrivez-nous</h3><p class="small mut">Une idée, un problème, une fausse alerte ? Écrivez-nous : chaque message est lu par l'administrateur.</p><div class="row" id="fbT">${FBT.map(([k,i])=>`<button class="sm ${k===ty?'':'ghost'}" data-ty="${k}">${i} ${k}</button>`).join('')}</div><textarea id="fbTx" maxlength="1000" style="min-height:110px;font-family:inherit;font-size:16px;margin-top:10px" placeholder="Votre message…"></textarea><div class="row" style="margin-top:10px"><button id="fbGo">Envoyer</button><button class="ghost" id="fbX">Fermer</button><span id="fbI" class="small mut"></span></div></div>`;document.body.append(m);
+  m.querySelectorAll('[data-ty]').forEach(x=>x.onclick=()=>{ty=x.dataset.ty;m.querySelectorAll('[data-ty]').forEach(y=>y.classList.toggle('ghost',y!==x))});
+  m.querySelector('#fbX').onclick=()=>m.remove();
+  m.querySelector('#fbGo').onclick=async()=>{const t=m.querySelector('#fbTx').value.trim();if(t.length<3)return;try{await S.db.doc('feedback/'+S.me+'_'+Date.now()).set({type:ty,text:t,at:Date.now(),from:S.me,name:nm(S.me)});m.querySelector('#fbI').textContent='Merci, message envoyé ✓';setTimeout(()=>m.remove(),1400)}catch(e){m.querySelector('#fbI').textContent='Envoi impossible : '+e.message}}}})();
+let errN=0,errT=0;const rep=(msg,src)=>{const t=Date.now();if(S.local||!S.db||errN>=5||t-errT<10000)return;errN++;errT=t;S.db.doc('errors/'+S.me+'_'+t).set({at:t,from:S.me,name:nm(S.me),msg:String(msg).slice(0,240),src:String(src||'').slice(0,160)}).catch(()=>{})};
+window.addEventListener('error',e=>rep(e.message,(e.filename||'').split('/').pop()+':'+e.lineno));window.addEventListener('unhandledrejection',e=>rep(e.reason?.message||e.reason,'promesse'));
+
+function renderAll(){applyConfig();renderNav();renderHome();renderMsgs();renderAdmin();renderFb();renderEx();renderSub();plWire();renderPlans();if(location.hash==='#rapports')renderReport();
  const r=role();$('#who').textContent=S.local?'Mode local (données non partagées)':`${nm(S.me)} · ${{admin:'Administrateur',special:'Compte spécial',client:'Client',aucun:'Sans accès'}[r]}${r==='client'?' · '+plan():''}`;
  $('#banner').textContent=plan()==='expiré'?(S.acct?.plan==='payant'?'Votre abonnement est arrivé à échéance : renouvelez-le depuis l\'accueil (S\'abonner).':'Votre démo a expiré : abonnez-vous depuis l\'accueil (S\'abonner).'):'';
  names([...Object.keys(S.accounts),...Object.keys(S.requests),...S.messages.map(m=>m.from),...S.inbox.map(m=>m.from)])}
@@ -867,6 +904,12 @@ df.to_csv("extraction.csv", index=False, encoding="utf-8-sig")`}
 const term=$('#term');let USERS=[],REQS=[],PENDING=[];
 const out=(t,c='')=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;term.append(d);term.scrollTop=term.scrollHeight;return d};
 const HELP=`Commandes disponibles :
+  Get-Feedback                       messages « Écrivez-nous » des utilisateurs
+  Get-Errors                         erreurs remontées par les appareils
+  Broadcast <texte>                  bandeau d'information sur tous les appareils
+  Push-Update <texte>                mise à jour automatique de tous les appareils
+  Clear-Notice                       retire le message diffusé
+  Redeploy                           relance le déploiement du site (Deploy Hook Vercel)
   Get-Status                         état de l'application
   Get-Users                          liste numérotée des comptes
   Get-Requests                       demandes d'accès en attente
@@ -907,6 +950,12 @@ const CMD={
  'set-org':async(p,pos)=>{const id=uid(p.user);await setAcct(id,{org:pos.join(' ')});return'Société mise à jour.'},
  'set-reportfrequency':async(p,pos)=>{const id=uid(p.user);await setAcct(id,{freq:pos[0]||'mensuel'});return'Fréquence mise à jour.'},
  'remove-user':async(p,pos)=>{const id=uid(pos[0]||p.user);await delAcct(id);return'Compte retiré.'},
+ 'get-feedback':()=>{const l=(S.feedback||[]).slice(0,15);return l.length?l.map(f=>`${fmtD(f.at)}  [${f.type}] ${f.name||nm(f.from)} : ${f.text}`).join('\n'):'Aucun message.'},
+ 'get-errors':()=>{const l=(S.errs||[]).slice(0,15);return l.length?l.map(e=>`${fmtD(e.at)}  ${e.name||nm(e.from)}  ${e.msg} ${e.src||''}`).join('\n'):'Aucune erreur signalée.'},
+ 'broadcast':async(p,pos)=>{const t=pos.join(' ');if(!t)throw Error('Texte manquant.');await setNotice(t,'info');return'Message diffusé.'},
+ 'push-update':async(p,pos)=>{const t=pos.join(' ')||'Une nouvelle version est disponible.';await setNotice(t,'update');return'Mise à jour demandée sur tous les appareils.'},
+ 'clear-notice':async()=>{await setNotice(null);return'Message retiré.'},
+ 'redeploy':async()=>deploySite(),
  'send-message':async(p,pos)=>{const t=pos.join(' ')||p.text;if(!t)throw Error('Message vide.');if(p.all){await sendMsg('all',t);return'Message envoyé à tous.'}const id=uid(p.user);await sendMsg(id,t);return`Message envoyé à ${nm(id)}.`},
  'set-appname':async(p,pos)=>{await saveConfig({name:pos.join(' ')||'Guardian Angel IA'});return'Nom mis à jour.'},
  'set-accent':async(p,pos)=>{if(!/^#[0-9a-f]{6}$/i.test(pos[0]||''))throw Error('Couleur au format #RRGGBB.');await saveConfig({accent:pos[0]});return'Couleur mise à jour.'},
@@ -1002,9 +1051,10 @@ renderSteps();$('#url').addEventListener('change',renderSteps);run();buildDf();a
  doc('config/plans',d=>{S.plans=d||null});
  coll('messages',ds=>S.messages=ds.map(d=>({id:d.id,...d.data()})));
  doc('inbox/'+S.me,d=>S.inbox=d?.items||[]);
+ doc('config/notice',d=>{S.notice=d;showNotice(d)});
  doc('reports/'+S.me,d=>S.myReports=d?.items||[]);
  doc(`data/users/${S.me}/progress`,d=>S.progress=d?{...d}:{});
- if(isAdmin()){coll('accounts',ds=>{S.accounts={};ds.forEach(d=>S.accounts[d.id]=d.data())});coll('requests',ds=>{S.requests={};ds.forEach(d=>S.requests[d.id]=d.data())});coll('incidents',ds=>S.incidents=ds.flatMap(d=>d.data().items||[]));coll('payments',ds=>{S.payments={};ds.forEach(d=>S.payments[d.id]=d.data())})}
+ if(isAdmin()){coll('accounts',ds=>{S.accounts={};ds.forEach(d=>S.accounts[d.id]=d.data())});coll('requests',ds=>{S.requests={};ds.forEach(d=>S.requests[d.id]=d.data())});coll('incidents',ds=>S.incidents=ds.flatMap(d=>d.data().items||[]));coll('feedback',ds=>S.feedback=ds.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at));coll('errors',ds=>S.errs=ds.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at).slice(0,60));coll('payments',ds=>{S.payments={};ds.forEach(d=>S.payments[d.id]=d.data())})}
  else{doc('accounts/'+S.me,d=>{S.acct=d;if(d)S.accounts[S.me]=d});doc('requests/'+S.me,d=>{if(d)S.requests[S.me]=d})}
  payReturn();
 })();
