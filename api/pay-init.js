@@ -9,6 +9,7 @@ module.exports = async (req, res) => {
     if (!user) return P.send(res, 401, { ok: false, message: 'Connectez-vous pour vous abonner.' });
     const body = await P.readBody(req);
     const cfg = (await P.sbGet('config/plans')) || {};
+    if (cfg.mode === 'direct') return P.send(res, 400, { ok: false, message: "Le paiement CinetPay est désactivé : utilisez les numéros de paiement direct affichés." });
     const plan = (cfg.items || []).find(p => p && p.id === body.plan && p.active !== false);
     if (!plan) return P.send(res, 400, { ok: false, message: "Cette offre n'est pas disponible. L'administrateur doit d'abord fixer les prix." });
     const amount = Math.round(Number(plan.price));

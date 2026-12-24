@@ -126,7 +126,17 @@ nav a i{width:10px;height:10px;border-radius:50%;background:var(--c)}nav a.on{ba
  <div class="grid" id="homeKpis"></div>
  <div id="subBox" class="card" style="margin-top:18px" hidden>
   <h3>S'abonner</h3>
-  <p class="mut small">Paiement sécurisé par CinetPay (Mobile Money ou carte). Votre accès s'ouvre automatiquement dès que le paiement est confirmé.</p>
+  <p class="mut small" id="subIntro">Paiement sécurisé par CinetPay (Mobile Money ou carte). Votre accès s'ouvre automatiquement dès que le paiement est confirmé.</p>
+  <div id="subDirect" hidden style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+   <h4 style="margin:0 0 6px">Déclarer mon paiement</h4>
+   <div class="grid" style="gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+    <div><label for="dpPlan">Offre payée</label><select id="dpPlan"></select></div>
+    <div><label for="dpOp">Opérateur utilisé</label><select id="dpOp"></select></div>
+    <div><label for="dpPhone">Numéro qui a payé</label><input id="dpPhone" inputmode="tel" placeholder="Ex. 07 00 00 00 00"></div>
+    <div><label for="dpRef">Référence de la transaction</label><input id="dpRef" placeholder="Code reçu par SMS"></div>
+   </div>
+   <div class="row" style="margin-top:10px"><button id="dpSend">J'ai payé, envoyer</button><span id="dpMsg" class="mut small"></span></div>
+  </div>
   <div id="subPlans" class="grid" style="gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))"></div>
   <p id="subMsg" class="small" role="status" style="margin-top:10px"></p>
  </div>
@@ -296,11 +306,23 @@ lien = a.fiche@href</textarea></div>
  <div class="card" style="margin-top:18px"><h3>Comptes</h3><div class="scroll" id="acctTable"></div>
   <p class="mut small">Les personnes créent d'abord leur compte sur l'application. Celles qui paient via CinetPay passent automatiquement en offre payante ; vous pouvez aussi attribuer un rôle et une offre à la main ici. Le rôle « Administrateur » donne tous les droits.</p></div>
  <div class="card" style="margin-top:18px">
-  <h3>Offres et prix (CinetPay)</h3>
-  <p class="mut small">Fixez vos offres. Les utilisateurs paient via CinetPay sans voir vos numéros ; l'accès payant s'ouvre tout seul après confirmation du paiement. Prix en FCFA, entre 100 et 2 500 000.</p>
+  <h3>Offres et moyen de paiement</h3>
+  <label>Moyen de paiement des abonnements</label>
+  <div class="row" style="gap:18px">
+   <label style="margin:0"><input type="radio" name="pmode" value="cinetpay" style="width:auto;min-height:0"> CinetPay activé : vos numéros restent cachés, l'accès s'ouvre automatiquement après paiement</label>
+   <label style="margin:0"><input type="radio" name="pmode" value="direct" style="width:auto;min-height:0"> CinetPay désactivé : paiement direct sur vos numéros, vous validez chaque paiement</label>
+  </div>
+  <div id="pmDirect" hidden style="margin-top:10px">
+   <p class="mut small">Numéros affichés aux utilisateurs pour le paiement direct (Orange Money, MTN MoMo, Moov Money, Wave…).</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>Opérateur</th><th>Numéro</th><th>Nom du titulaire</th><th></th></tr></thead><tbody id="pnRows"></tbody></table></div>
+   <button class="ghost sm" id="pnAdd" style="margin-top:8px">+ Ajouter un numéro</button>
+   <label for="pnNote">Consigne affichée (facultatif)</label><input id="pnNote" placeholder="Ex. Indiquez votre e-mail en motif du transfert">
+  </div>
+  <p class="mut small" style="margin-top:12px">Prix en FCFA, entre 100 et 2 500 000.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Nom de l'offre</th><th>Prix (FCFA)</th><th>Durée (jours)</th><th>Active</th><th></th></tr></thead><tbody id="plRows"></tbody></table></div>
-  <div class="row" style="margin-top:12px"><button class="ghost" id="plAdd">+ Ajouter une offre</button><button id="plSave">Enregistrer les offres</button><span id="plInfo" class="mut small"></span></div>
-  <h3 style="margin-top:18px">Paiements reçus</h3><div class="scroll" id="payTable"><p class="mut">Aucun paiement pour l'instant.</p></div>
+  <div class="row" style="margin-top:12px"><button class="ghost" id="plAdd">+ Ajouter une offre</button><button id="plSave">Enregistrer les offres et le moyen de paiement</button><span id="plInfo" class="mut small"></span></div>
+  <h3 style="margin-top:18px">Paiements directs à valider</h3><div id="dpList" class="mut">Aucun paiement direct en attente.</div>
+  <h3 style="margin-top:18px">Paiements reçus (CinetPay)</h3><div class="scroll" id="payTable"><p class="mut">Aucun paiement pour l'instant.</p></div>
  </div>
  <div class="card" style="margin-top:18px">
   <h3>Personnaliser l'application</h3>
@@ -730,8 +752,18 @@ $('#rqSend').onclick=async()=>{const r={org:$('#rqOrg').value.trim(),note:$('#rq
 /* ---------- Abonnement CinetPay ---------- */
 const fcfa=n=>Number(n||0).toLocaleString('fr-FR')+' FCFA';
 function plansList(){return(S.plans?.items||[]).filter(p=>p&&p.id&&p.active!==false&&+p.price>=100)}
+const payMode=()=>S.plans?.mode==='direct'?'direct':'cinetpay';
+const payNums=()=>(S.plans?.numbers||[]).filter(n=>n&&n.num);
 function renderSub(){const box=$('#subBox');if(!box)return;const show=!S.local&&!isAdmin()&&role()!=='special';const items=plansList();box.hidden=!show;if(!show)return;
  const a=S.acct,act=a&&a.plan==='payant'&&a.until>Date.now();
+ if(payMode()==='direct'){const nums=payNums();const pend=S.requests[S.me]?.payment;
+  $('#subIntro').innerHTML=nums.length?'Payez le montant de l\'offre choisie sur l\'un de ces numéros, puis déclarez votre paiement ci-dessous. L\'administrateur vérifie et ouvre votre accès.<div style="margin-top:8px">'+nums.map(n=>`<div><b>${esc(n.op||'')}</b> : <span style="font-size:18px;font-weight:700">${esc(n.num)}</span>${n.name?' <span class="mut">('+esc(n.name)+')</span>':''}</div>`).join('')+'</div>'+(S.plans?.note?`<p class="small" style="margin-top:6px">${esc(S.plans.note)}</p>`:''):'Le paiement direct sera bientôt disponible.';
+  $('#subPlans').innerHTML=items.map(p=>`<div style="border:1px solid var(--line);border-radius:12px;padding:12px"><b>${esc(p.label||p.id)}</b><div style="font-size:22px;font-weight:700;margin:6px 0">${fcfa(p.price)}</div><div class="mut small">${+p.days} jours d'accès complet</div></div>`).join('')||'<p class="mut">Les offres seront bientôt disponibles.</p>';
+  $('#subDirect').hidden=!nums.length||!items.length;
+  if(document.activeElement?.closest&&!document.activeElement.closest('#subDirect')){$('#dpPlan').innerHTML=items.map(p=>`<option value="${esc(p.id)}">${esc(p.label||p.id)} — ${fcfa(p.price)}</option>`).join('');$('#dpOp').innerHTML=nums.map(n=>`<option>${esc(n.op||n.num)}</option>`).join('')}
+  if(pend&&!$('#dpMsg').dataset.busy)$('#dpMsg').textContent='Paiement déclaré le '+fmtD(pend.at)+' ('+fcfa(pend.amount)+'). En attente de validation par l\'administrateur.';
+  if(act&&!$('#subMsg').dataset.busy)$('#subMsg').textContent='Abonnement actif jusqu\'au '+fmtD(a.until)+'.';else if(!act)$('#subMsg').textContent='';return}
+ $('#subIntro').textContent='Paiement sécurisé par CinetPay (Mobile Money ou carte). Votre accès s\'ouvre automatiquement dès que le paiement est confirmé.';$('#subDirect').hidden=true;
  $('#subPlans').innerHTML=items.length?items.map(p=>`<div style="border:1px solid var(--line);border-radius:12px;padding:12px"><b>${esc(p.label||p.id)}</b><div style="font-size:22px;font-weight:700;margin:6px 0">${fcfa(p.price)}</div><div class="mut small">${+p.days} jours d'accès complet</div><button style="margin-top:10px;width:100%" data-pay="${esc(p.id)}">${act?'Prolonger':'Payer'} avec CinetPay</button></div>`).join(''):'<p class="mut">Les offres seront bientôt disponibles.</p>';
  if(act&&!$('#subMsg').dataset.busy)$('#subMsg').textContent='Abonnement actif jusqu\'au '+fmtD(a.until)+'.'}
 async function payStart(id,btn){const m=$('#subMsg');m.dataset.busy=1;m.textContent='Ouverture de la page de paiement CinetPay…';btn.disabled=true;
@@ -747,23 +779,43 @@ async function payReturn(){const q=new URLSearchParams(location.search),tx=q.get
    if(['FAILED','EXPIRED','INSUFFICIENT_BALANCE'].includes(j.status)){m.textContent=j.status==='INSUFFICIENT_BALANCE'?'Paiement refusé : solde insuffisant.':'Le paiement n\'a pas abouti. Vous pouvez réessayer.';delete m.dataset.busy;return}
   }catch(e){}await new Promise(r=>setTimeout(r,4000))}
  m.textContent='Paiement en attente de confirmation. Votre accès s\'ouvrira automatiquement dès que CinetPay l\'aura confirmé.';delete m.dataset.busy}
+$('#dpSend').onclick=async()=>{const m=$('#dpMsg');const p=plansList().find(x=>x.id===$('#dpPlan').value);const phone=$('#dpPhone').value.trim(),ref=$('#dpRef').value.trim();
+ if(!p||!phone||!ref){m.textContent='Choisissez l\'offre et indiquez le numéro qui a payé et la référence.';return}
+ const cur=S.requests[S.me]||{};const r={org:cur.org||'',note:cur.note||'Paiement direct',at:cur.at||Date.now(),payment:{planId:p.id,label:p.label||p.id,amount:+p.price,days:+p.days,op:$('#dpOp').value,phone:phone.slice(0,30),ref:ref.slice(0,60),at:Date.now()}};
+ m.dataset.busy=1;try{await S.db.doc('requests/'+S.me).set(r);S.requests[S.me]=r;m.textContent='Paiement déclaré ✓ L\'administrateur va vérifier et ouvrir votre accès.'}catch(e){m.textContent='Envoi impossible pour le moment, réessayez.'}delete m.dataset.busy};
+async function dpValidate(id,ok){const r=S.requests[id];if(!r?.payment)return;const p=r.payment;
+ if(ok){const a=S.accounts[id]||{};const base=a.plan==='payant'&&a.until>Date.now()?a.until:Date.now();await setAcct(id,{plan:'payant',until:base+p.days*DAY,paidPlan:p.planId,lastPayment:'direct:'+p.ref});
+  if(!S.local){try{await S.db.doc('payments/direct-'+id+'-'+p.at).set({tx:'direct',uid:id,email:nm(id),planId:p.planId,label:p.label,amount:p.amount,currency:'XOF',days:p.days,status:'SUCCESS',applied:true,createdAt:p.at,direct:true,op:p.op,ref:p.ref})}catch(e){}}}
+ delete S.requests[id];if(!S.local)await S.db.doc('requests/'+id).delete();renderAll()}
+document.addEventListener('click',e=>{const v=e.target.closest('[data-dpok]'),x=e.target.closest('[data-dpko]');if(v)dpValidate(v.dataset.dpok,true).catch(()=>{});if(x)dpValidate(x.dataset.dpko,false).catch(()=>{})});
 /* Offres (admin) */
-let PL=null;
-function renderPlans(){if(!isAdmin()||!$('#plRows'))return;if(!PL)PL=JSON.parse(JSON.stringify(S.plans?.items||[{id:'mensuel',label:'Mensuel',price:5000,days:30,active:true},{id:'trimestriel',label:'Trimestriel',price:13500,days:90,active:true},{id:'annuel',label:'Annuel',price:48000,days:365,active:true}]));
+let PL=null,PN=null;
+function renderPlans(){if(!isAdmin()||!$('#plRows'))return;
+ if(!PN){PN=JSON.parse(JSON.stringify(S.plans?.numbers||[]));$$('input[name=pmode]').forEach(r=>r.checked=r.value===payMode());$('#pnNote').value=S.plans?.note||''}
+ $('#pmDirect').hidden=($$('input[name=pmode]').find(r=>r.checked)?.value||payMode())!=='direct';
+ if(!(document.activeElement?.closest&&document.activeElement.closest('#pnRows')))$('#pnRows').innerHTML=PN.map((n,i)=>`<tr><td><input data-pn="${i}" data-k="op" value="${esc(n.op||'')}" placeholder="Orange Money"></td><td><input data-pn="${i}" data-k="num" value="${esc(n.num||'')}" inputmode="tel"></td><td><input data-pn="${i}" data-k="name" value="${esc(n.name||'')}"></td><td><button class="sm ghost" data-pndel="${i}">Retirer</button></td></tr>`).join('')||'<tr><td colspan="4" class="mut">Aucun numéro.</td></tr>';
+ const dps=Object.entries(S.requests).filter(([,r])=>r.payment);
+ $('#dpList').innerHTML=dps.length?dps.map(([id,r])=>{const p=r.payment;return`<div style="border-bottom:1px solid var(--line);padding:8px 0"><b>${esc(nm(id))}</b> — ${esc(p.label)} · ${fcfa(p.amount)}<br><span class="small mut">${esc(p.op)} · payé depuis ${esc(p.phone)} · réf. ${esc(p.ref)} · ${fmtD(p.at)}</span><div class="row" style="margin-top:6px"><button class="sm" data-dpok="${esc(id)}">Valider : ouvrir ${+p.days} jours</button><button class="sm ghost" data-dpko="${esc(id)}">Refuser</button></div></div>`}).join(''):'<span class="mut">Aucun paiement direct en attente.</span>';if(!PL)PL=JSON.parse(JSON.stringify(S.plans?.items||[{id:'mensuel',label:'Mensuel',price:5000,days:30,active:true},{id:'trimestriel',label:'Trimestriel',price:13500,days:90,active:true},{id:'annuel',label:'Annuel',price:48000,days:365,active:true}]));
  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#plRows'))return;
  $('#plRows').innerHTML=PL.map((p,i)=>`<tr><td><input data-pl="${i}" data-k="label" value="${esc(p.label||'')}"></td><td><input data-pl="${i}" data-k="price" type="number" min="100" max="2500000" step="100" value="${+p.price||''}"></td><td><input data-pl="${i}" data-k="days" type="number" min="1" max="3660" value="${+p.days||''}"></td><td><input data-pl="${i}" data-k="active" type="checkbox" style="width:auto;min-height:0" ${p.active!==false?'checked':''}></td><td><button class="sm ghost" data-pldel="${i}">Retirer</button></td></tr>`).join('');
  const pays=Object.values(S.payments||{}).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,50);
  $('#payTable').innerHTML=pays.length?`<table class="stack"><thead><tr><th>Date</th><th>Personne</th><th>Offre</th><th>Montant</th><th>Statut</th></tr></thead><tbody>${pays.map(p=>`<tr><td>${fmtD(p.createdAt)}</td><td>${esc(p.email||nm(p.uid))}</td><td>${esc(p.label||p.planId)}</td><td>${fcfa(p.amount)}</td><td><span class="tag" style="--c:${p.applied?'var(--green)':['FAILED','EXPIRED','INSUFFICIENT_BALANCE'].includes(p.status)?'var(--red)':'var(--amber)'}">${p.applied?'payé ✓':{FAILED:'échoué',EXPIRED:'expiré',INSUFFICIENT_BALANCE:'solde insuffisant'}[p.status]||'en attente'}</span></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Aucun paiement pour l\'instant.</p>'}
+document.addEventListener('input',e=>{const n=e.target.closest('[data-pn]');if(n&&PN){PN[+n.dataset.pn][n.dataset.k]=n.value}});
+document.addEventListener('change',e=>{if(e.target.name==='pmode')$('#pmDirect').hidden=e.target.value!=='direct'});
+document.addEventListener('click',e=>{const d=e.target.closest('[data-pndel]');if(d&&PN){PN.splice(+d.dataset.pndel,1);renderPlans()}});
 document.addEventListener('input',e=>{const t=e.target.closest('[data-pl]');if(!t||!PL)return;const p=PL[+t.dataset.pl];p[t.dataset.k]=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value});
 document.addEventListener('change',e=>{const t=e.target.closest('[data-pl]');if(t&&t.type==='checkbox'&&PL)PL[+t.dataset.pl].active=t.checked});
 document.addEventListener('click',e=>{const d=e.target.closest('[data-pldel]');if(d&&PL){PL.splice(+d.dataset.pldel,1);renderPlans()}});
 function plWire(){const add=$('#plAdd'),save=$('#plSave');if(!add||add.dataset.w)return;add.dataset.w=1;
+ $('#pnAdd').onclick=()=>{PN=PN||[];PN.push({op:'',num:'',name:''});renderPlans()};
  add.onclick=()=>{PL=PL||[];PL.push({id:'',label:'Nouvelle offre',price:1000,days:30,active:true});renderPlans()};
  save.onclick=async()=>{const info=$('#plInfo');const used=new Set();const items=[];
   for(const p of PL){const label=String(p.label||'').trim(),price=Math.round(+p.price),days=Math.round(+p.days);
    if(!label||!(price>=100&&price<=2500000)||!(days>=1&&days<=3660)){info.textContent='Vérifiez chaque offre : nom, prix entre 100 et 2 500 000 FCFA, durée en jours.';return}
    let id=p.id||label.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'offre';while(used.has(id))id+='-2';used.add(id);items.push({id,label,price,days,active:p.active!==false})}
-  try{S.plans={items,at:Date.now()};await S.db.doc('config/plans').set(S.plans);PL=JSON.parse(JSON.stringify(items));info.textContent='Offres enregistrées ✓';renderAll()}catch(err){info.textContent='Enregistrement refusé : droits administrateur requis.'}}}
+  const mode=$$('input[name=pmode]').find(r=>r.checked)?.value||'cinetpay';const numbers=(PN||[]).map(n=>({op:String(n.op||'').trim().slice(0,40),num:String(n.num||'').trim().slice(0,30),name:String(n.name||'').trim().slice(0,60)})).filter(n=>n.num);
+  if(mode==='direct'&&!numbers.length){info.textContent='Ajoutez au moins un numéro pour le paiement direct.';return}
+  try{S.plans={items,mode,numbers,note:$('#pnNote').value.trim().slice(0,200),at:Date.now()};PN=JSON.parse(JSON.stringify(numbers));await S.db.doc('config/plans').set(S.plans);PL=JSON.parse(JSON.stringify(items));info.textContent='Offres enregistrées ✓';renderAll()}catch(err){info.textContent='Enregistrement refusé : droits administrateur requis.'}}}
 function renderAll(){applyConfig();renderNav();renderHome();renderMsgs();renderAdmin();renderEx();renderSub();plWire();renderPlans();if(location.hash==='#rapports')renderReport();
  const r=role();$('#who').textContent=S.local?'Mode local (données non partagées)':`${nm(S.me)} · ${{admin:'Administrateur',special:'Compte spécial',client:'Client',aucun:'Sans accès'}[r]}${r==='client'?' · '+plan():''}`;
  $('#banner').textContent=plan()==='expiré'?(S.acct?.plan==='payant'?'Votre abonnement est arrivé à échéance : renouvelez-le depuis l\'accueil (S\'abonner).':'Votre démo a expiré : abonnez-vous depuis l\'accueil (S\'abonner).'):'';
