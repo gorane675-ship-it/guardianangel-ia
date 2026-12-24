@@ -38,8 +38,8 @@ async function fetchJson(url, opts = {}, ms = 20000) {
 let tokenCache = null; // { token, exp } — reste en mémoire le temps de vie de la fonction
 async function cpToken(force) {
   if (!force && tokenCache && tokenCache.exp > Date.now()) return tokenCache.token;
-  const r = await fetchJson(cpBase() + '/v1/oauth/login', {
-    method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+  const r = await fetchJson(cpUrl('/v1/oauth/login'), {
+    method: 'POST', headers: cpHeaders(),
     body: JSON.stringify({ api_key: env('CINETPAY_API_KEY'), api_password: (process.env.CINETPAY_API_PASSWORD ? env('CINETPAY_API_PASSWORD') : env('CINETPAY_SECRET_KEY')) })
   });
   const tok = r.data && (r.data.access_token || (r.data.data && r.data.data.access_token));
@@ -47,11 +47,18 @@ async function cpToken(force) {
   tokenCache = { token: tok, exp: Date.now() + 23 * 3600000 };
   return tok;
 }
+// Si CINETPAY_RELAY_URL est défini, les appels passent par le relais Render (adresse IP fixe autorisée chez CinetPay).
+function cpUrl(path) { const r = (process.env.CINETPAY_RELAY_URL || '').trim().replace(/\/$/, ''); return (r || cpBase()) + path; }
+function cpHeaders(extra) {
+  const h = { Accept: 'application/json', 'Content-Type': 'application/json', ...extra };
+  if ((process.env.CINETPAY_RELAY_URL || '').trim()) { h['x-relay-token'] = env('CINETPAY_RELAY_TOKEN'); h['x-cinetpay-base'] = cpBase(); }
+  return h;
+}
 async function cpCall(method, path, body) {
   for (let i = 0; i < 2; i++) {
     const tok = await cpToken(i > 0);
-    const r = await fetchJson(cpBase() + path, {
-      method, headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+    const r = await fetchJson(cpUrl(path), {
+      method, headers: cpHeaders({ Authorization: 'Bearer ' + tok }),
       body: body ? JSON.stringify(body) : undefined
     });
     const code = r.data && r.data.code;

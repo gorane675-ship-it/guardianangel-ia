@@ -1,7 +1,7 @@
 // GET /api/pay-health — vérifie la configuration du paiement sans rien révéler des clés.
 const P = require('./_pay');
 module.exports = async (req, res) => {
-  const out = { cinetpay: 'non vérifié', supabase: 'non vérifié', mode: (process.env.CINETPAY_API_KEY || '').startsWith('sk_live_') ? 'production' : 'test', offres: 0 };
+  const out = { relais: (process.env.CINETPAY_RELAY_URL || '').trim() ? 'oui' : 'non', cinetpay: 'non vérifié', supabase: 'non vérifié', mode: (process.env.CINETPAY_API_KEY || '').startsWith('sk_live_') ? 'production' : 'test', offres: 0 };
   try { await P.cpCall('GET', '/v1/payment/GA-HEALTH-CHECK'); out.cinetpay = 'ok'; }
   catch (e) { out.cinetpay = e.code === 'CP_AUTH' ? 'clé ou mot de passe API refusé' : e.code === 'CONFIG' ? e.message : 'injoignable'; out.cinetpayDetail = e.detail ? { code: e.detail.code, status: e.detail.status, message: e.detail.message || e.detail.description } : 'erreur'; }
   try { const c = await P.sbGet('config/plans'); out.supabase = 'ok'; out.offres = ((c && c.items) || []).filter(p => p.active !== false).length; }
